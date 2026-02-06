@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: var(--color-bg-primary);
+            border-right: 1px solid var(--color-border-light);
+            padding: var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: var(--spacing-md) 0;
+            margin-bottom: var(--spacing-xl);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .sidebar-brand {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav-item {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            color: var(--color-text-secondary);
+            font-weight: var(--font-weight-medium);
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-nav-link:hover {
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+        }
+
+        .sidebar-nav-link.active {
+            background-color: rgba(0, 113, 227, 0.1);
+            color: var(--color-primary);
+        }
+
+        .sidebar-nav-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .main-content {
+            padding: var(--spacing-xl);
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .dashboard-title {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .dashboard-subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-lg);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background-color: var(--color-bg-secondary);
+            border-radius: var(--radius-lg);
+            margin-top: auto;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .user-role {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .user-table-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr 1fr;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+            align-items: center;
+        }
+
+        .user-table-row:hover {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .user-table-header {
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: var(--color-bg-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .user-table-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="sidebar-brand">
+                    <span>⚖️</span>
+                    <span>JCDWS</span>
+                </a>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="dashboard-admin.html" class="sidebar-nav-link active">
+                            <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link">
+                            <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span>User Management</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="cases.html" class="sidebar-nav-link">
+                            <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                </path>
+                            </svg>
+                            <span>All Cases</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link">
+                            <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                            <span>Reports & Analytics</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link">
+                            <svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path
+                                    d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2 5.2l-4.2-4.2m0-6l4.2-4.2">
+                                </path>
+                            </svg>
+                            <span>System Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="user-profile" style="margin-top: var(--spacing-4xl);">
+                <div class="avatar avatar-sm">
+                    <img id="userAvatar" src="" alt="User">
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="userName"></div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="logout()" title="Logout">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title" id="greeting"></h1>
+                <p class="dashboard-subtitle">System overview and management</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <!-- System Health -->
+            <section>
+                <div class="section-header">
+                    <h2 class="section-title">System Health</h2>
+                </div>
+                <div class="grid grid-cols-3">
+                    <div class="card">
+                        <h4 class="mb-md">Server Status</h4>
+                        <div class="flex items-center gap-md">
+                            <div
+                                style="width: 12px; height: 12px; background-color: var(--color-success); border-radius: 50%;">
+                            </div>
+                            <span class="text-success font-weight-semibold">Online</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h4 class="mb-md">Database</h4>
+                        <div class="flex items-center gap-md">
+                            <div
+                                style="width: 12px; height: 12px; background-color: var(--color-success); border-radius: 50%;">
+                            </div>
+                            <span class="text-success font-weight-semibold">Connected</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h4 class="mb-md">System Uptime</h4>
+                        <p class="text-primary font-weight-semibold" style="font-size: var(--font-size-xl);">99.8%</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Users -->
+            <section style="margin-top: var(--spacing-2xl);">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Users</h2>
+                    <button class="btn btn-primary">Add New User</button>
+                </div>
+                <div class="card">
+                    <div class="user-table-row user-table-header">
+                        <div>Name</div>
+                        <div>Email</div>
+                        <div>Role</div>
+                        <div>Actions</div>
+                    </div>
+                    <div id="usersList"></div>
+                </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section style="margin-top: var(--spacing-2xl);">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Activity</h2>
+                </div>
+                <div class="card">
+                    <div id="recentActivity"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script>
+        // Check authentication
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser || currentUser.role !== 'ADMIN') {
+            window.location.href = 'login.html';
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            // Set user info
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').src = currentUser.avatar;
+
+            // Set greeting
+            const hour = new Date().getHours();
+            let greeting = 'Good morning';
+            if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
+            if (hour >= 17) greeting = 'Good evening';
+            document.getElementById('greeting').textContent = `${greeting}, Admin`;
+
+            // Load stats
+            loadStats();
+
+            // Load users
+            loadUsers();
+
+            // Load recent activity
+            loadRecentActivity();
+        }
+
+        function loadStats() {
+            const stats = MockData.stats.admin;
+            const statsHTML = `
+        ${createStatCard('Total Users', stats.totalUsers,
+                '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+                { direction: 'up', text: '+47 this month' }
+            )}
+        ${createStatCard('Total Cases', stats.totalCases,
+                '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
+                { direction: 'up', text: '+23 this week' }
+            )}
+        ${createStatCard('Active Lawyers', stats.activeLawyers,
+                '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+            )}
+        ${createStatCard('Active Clients', stats.activeClients,
+                '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>'
+            )}
+      `;
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+        }
+
+        function loadUsers() {
+            const users = Object.values(MockData.users).slice(0, 5);
+
+            const usersHTML = users.map(user => `
+        <div class="user-table-row">
+          <div class="flex items-center gap-md">
+            ${createUserAvatar(user, 'sm')}
+            <span class="font-weight-medium">${user.name}</span>
+          </div>
+          <div class="text-secondary">${user.email}</div>
+          <div>${createStatusBadge(user.role)}</div>
+          <div>
+            <button class="btn btn-sm btn-ghost">Edit</button>
+          </div>
+        </div>
+      `).join('');
+
+            document.getElementById('usersList').innerHTML = usersHTML;
+        }
+
+        function loadRecentActivity() {
+            const activities = [
+                { action: 'New case filed', user: 'Adv. Rajesh Kumar', time: '2 hours ago', icon: '📁' },
+                { action: 'Document verified', user: 'Ramesh Verma', time: '3 hours ago', icon: '✅' },
+                { action: 'Hearing scheduled', user: 'Court Staff', time: '5 hours ago', icon: '📅' },
+                { action: 'New user registered', user: 'Priya Sharma', time: '1 day ago', icon: '👤' },
+                { action: 'Case status updated', user: 'System', time: '1 day ago', icon: '🔄' }
+            ];
+
+            const activityHTML = activities.map(activity => `
+        <div class="flex items-center gap-md" style="padding: var(--spacing-md); border-bottom: 1px solid var(--color-border-light);">
+          <div style="font-size: var(--font-size-2xl);">${activity.icon}</div>
+          <div class="flex-1">
+            <p class="font-weight-medium">${activity.action}</p>
+            <p class="text-secondary text-sm">${activity.user} • ${activity.time}</p>
+          </div>
+        </div>
+      `).join('');
+
+            document.getElementById('recentActivity').innerHTML = activityHTML;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        // Initialize on page load
+        initDashboard();
+    </script>
+</body>
+
+</html>

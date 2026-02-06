@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            padding: var(--spacing-lg);
+        }
+
+        .auth-container {
+            background-color: var(--color-bg-primary);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-xl);
+            padding: var(--spacing-3xl);
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .auth-logo {
+            font-size: var(--font-size-4xl);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .auth-title {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .auth-subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+        .auth-form {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .auth-link {
+            color: var(--color-primary);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .role-option {
+            padding: var(--spacing-md);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-align: center;
+        }
+
+        .role-option:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.05);
+        }
+
+        .role-option.selected {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.1);
+        }
+
+        .role-icon {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .role-name {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .password-strength {
+            height: 4px;
+            background-color: var(--color-border-light);
+            border-radius: var(--radius-full);
+            margin-top: var(--spacing-sm);
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all var(--transition-base);
+        }
+
+        .password-strength-bar.weak {
+            width: 33%;
+            background-color: var(--color-error);
+        }
+
+        .password-strength-bar.medium {
+            width: 66%;
+            background-color: var(--color-warning);
+        }
+
+        .password-strength-bar.strong {
+            width: 100%;
+            background-color: var(--color-success);
+        }
+
+        .grid-cols-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logo">⚖️</div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join JCDWS to manage your cases efficiently</p>
+            </div>
+
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">I am a...</label>
+                    <div class="role-selector">
+                        <div class="role-option" onclick="selectRole('LAWYER')" data-role="LAWYER">
+                            <div class="role-icon">👨‍⚖️</div>
+                            <div class="role-name">Lawyer</div>
+                        </div>
+                        <div class="role-option" onclick="selectRole('CLIENT')" data-role="CLIENT">
+                            <div class="role-icon">👤</div>
+                            <div class="role-name">Client</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="roleInput" name="role" required>
+                </div>
+
+                <div class="grid-cols-2">
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">First Name</label>
+                        <input type="text" id="firstName" name="firstName" class="form-input" placeholder="John"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" class="form-input" placeholder="Doe" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="your.email@example.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-input" placeholder="+91 98765 43210" required>
+                </div>
+
+                <div id="lawyerFields" class="hidden">
+                    <div class="form-group">
+                        <label for="barId" class="form-label">Bar Council ID</label>
+                        <input type="text" id="barId" name="barId" class="form-input" placeholder="BAR/2024/12345">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="specialization" class="form-label">Specialization</label>
+                        <select id="specialization" name="specialization" class="form-select">
+                            <option value="">Select specialization</option>
+                            <option value="Criminal Law">Criminal Law</option>
+                            <option value="Civil Law">Civil Law</option>
+                            <option value="Family Law">Family Law</option>
+                            <option value="Corporate Law">Corporate Law</option>
+                            <option value="Tax Law">Tax Law</option>
+                            <option value="Property Law">Property Law</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="clientFields" class="hidden">
+                    <div class="form-group">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea id="address" name="address" class="form-textarea"
+                            placeholder="Enter your full address" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-input"
+                        placeholder="Create a strong password" oninput="checkPasswordStrength()" required>
+                    <div class="password-strength">
+                        <div id="passwordStrengthBar" class="password-strength-bar"></div>
+                    </div>
+                    <p id="passwordStrengthText" class="form-help"></p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-input"
+                        placeholder="Re-enter your password" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="flex items-center gap-sm">
+                        <input type="checkbox" name="terms" required>
+                        <span class="text-sm">I agree to the <a href="#" class="auth-link">Terms of Service</a> and <a
+                                href="#" class="auth-link">Privacy Policy</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                <p class="text-secondary">
+                    Already have an account?
+                    <a href="login.html" class="auth-link">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script>
+        let selectedRole = null;
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleInput').value = role;
+
+            // Update UI
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+
+            // Show/hide role-specific fields
+            document.getElementById('lawyerFields').classList.toggle('hidden', role !== 'LAWYER');
+            document.getElementById('clientFields').classList.toggle('hidden', role !== 'CLIENT');
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.getElementById('passwordStrengthBar');
+            const strengthText = document.getElementById('passwordStrengthText');
+
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            strengthBar.className = 'password-strength-bar';
+
+            if (strength <= 1) {
+                strengthBar.classList.add('weak');
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = 'var(--color-error)';
+            } else if (strength <= 2) {
+                strengthBar.classList.add('medium');
+                strengthText.textContent = 'Medium strength';
+                strengthText.style.color = 'var(--color-warning)';
+            } else {
+                strengthBar.classList.add('strong');
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = 'var(--color-success)';
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            if (!selectedRole) {
+                showToast('Please select your role', 'error');
+                return;
+            }
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            // Mock registration - in production, this would call backend API
+            const formData = new FormData(event.target);
+            const userData = {
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                role: selectedRole
+            };
+
+            console.log('Registration data:', userData);
+            showToast('Account created successfully!', 'success');
+
+            // Redirect to login
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+    </script>
+</body>
+
+</html>

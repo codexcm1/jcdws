@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            padding: var(--spacing-lg);
+        }
+
+        .auth-container {
+            background-color: var(--color-bg-primary);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-xl);
+            padding: var(--spacing-3xl);
+            max-width: 480px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .auth-logo {
+            font-size: var(--font-size-4xl);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .auth-title {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .auth-subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+        .auth-form {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .auth-link {
+            color: var(--color-primary);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .role-option {
+            padding: var(--spacing-md);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-align: center;
+        }
+
+        .role-option:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.05);
+        }
+
+        .role-option.selected {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.1);
+        }
+
+        .role-icon {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .role-name {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logo">⚖️</div>
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Sign in to access your dashboard</p>
+            </div>
+
+            <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Select Your Role</label>
+                    <div class="role-selector">
+                        <div class="role-option" onclick="selectRole('LAWYER')" data-role="LAWYER">
+                            <div class="role-icon">👨‍⚖️</div>
+                            <div class="role-name">Lawyer</div>
+                        </div>
+                        <div class="role-option" onclick="selectRole('CLIENT')" data-role="CLIENT">
+                            <div class="role-icon">👤</div>
+                            <div class="role-name">Client</div>
+                        </div>
+                        <div class="role-option" onclick="selectRole('COURT_STAFF')" data-role="COURT_STAFF">
+                            <div class="role-icon">📋</div>
+                            <div class="role-name">Court Staff</div>
+                        </div>
+                        <div class="role-option" onclick="selectRole('ADMIN')" data-role="ADMIN">
+                            <div class="role-icon">⚙️</div>
+                            <div class="role-name">Admin</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="roleInput" name="role" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="your.email@example.com"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-input"
+                        placeholder="Enter your password" required>
+                </div>
+
+                <div class="flex justify-between items-center mb-lg">
+                    <label class="flex items-center gap-sm">
+                        <input type="checkbox" name="remember">
+                        <span class="text-sm">Remember me</span>
+                    </label>
+                    <a href="reset-password.html" class="text-sm auth-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p class="text-secondary">
+                    Don't have an account?
+                    <a href="register.html" class="auth-link">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script>
+        let selectedRole = null;
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleInput').value = role;
+
+            // Update UI
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            if (!selectedRole) {
+                showToast('Please select your role', 'error');
+                return;
+            }
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Mock authentication - in production, this would call backend API
+            const user = Object.values(MockData.users).find(u =>
+                u.email === email && u.role === selectedRole
+            );
+
+            if (user) {
+                // Store user session
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showToast('Login successful!', 'success');
+
+                // Redirect based on role
+                setTimeout(() => {
+                    switch (selectedRole) {
+                        case 'LAWYER':
+                            window.location.href = 'dashboard-lawyer.html';
+                            break;
+                        case 'CLIENT':
+                            window.location.href = 'dashboard-client.html';
+                            break;
+                        case 'COURT_STAFF':
+                            window.location.href = 'dashboard-staff.html';
+                            break;
+                        case 'ADMIN':
+                            window.location.href = 'dashboard-admin.html';
+                            break;
+                    }
+                }, 1000);
+            } else {
+                showToast('Invalid credentials. Try using demo credentials from mock data.', 'error');
+            }
+        }
+
+        // Demo credentials helper
+        window.addEventListener('load', () => {
+            console.log('=== DEMO CREDENTIALS ===');
+            console.log('Lawyer: rajesh.kumar@lawfirm.com');
+            console.log('Client: amit.patel@email.com');
+            console.log('Court Staff: ramesh.verma@court.gov.in');
+            console.log('Admin: admin@jcdws.gov.in');
+            console.log('Password: any (mock authentication)');
+        });
+    </script>
+</body>
+
+</html>
