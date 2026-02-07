@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optional Features Demo - JCDWS</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0071e3">
+    <meta name="description" content="JCDWS Optional Features Demo">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/icon-192x192.png">
+    <link rel="apple-touch-icon" href="assets/icon-192x192.png">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="ui-polish.css">
+    <link rel="stylesheet" href="optional-features.css">
+
+    <style>
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-2xl);
+        }
+
+        .demo-section {
+            background-color: var(--color-bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .demo-section h2 {
+            margin-top: 0;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        .demo-section p {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .demo-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .feature-card {
+            background-color: var(--color-bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .feature-card h3 {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .feature-card p {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-tertiary);
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-semibold);
+            margin-top: var(--spacing-sm);
+        }
+
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--color-success);
+        }
+
+        .status-inactive {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--color-error);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="demo-container">
+        <header style="text-align: center; margin-bottom: var(--spacing-2xl);">
+            <h1>🚀 JCDWS Optional Features Demo</h1>
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                Explore the advanced features that enhance the JCDWS experience
+            </p>
+        </header>
+
+        <!-- PWA Features -->
+        <div class="demo-section">
+            <h2>📱 Progressive Web App (PWA)</h2>
+            <p>Install JCDWS as a standalone app on your device for a native-like experience.</p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Offline Support</h3>
+                    <p>Access cached pages even without internet</p>
+                    <span class="status-badge status-active" id="sw-status">Checking...</span>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Push Notifications</h3>
+                    <p>Receive updates about your cases</p>
+                    <span class="status-badge" id="notif-status">Checking...</span>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Background Sync</h3>
+                    <p>Sync data when connection is restored</p>
+                    <span class="status-badge status-active">Active</span>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Cache Storage</h3>
+                    <p id="cache-info">Calculating...</p>
+                    <button class="btn btn-sm btn-outline" onclick="clearAllCaches()">Clear Cache</button>
+                </div>
+            </div>
+
+            <div class="demo-actions" style="margin-top: var(--spacing-lg);">
+                <button class="btn btn-primary" onclick="testOfflineMode()">Test Offline Mode</button>
+                <button class="btn btn-outline" onclick="requestNotifications()">Enable Notifications</button>
+                <button class="btn btn-outline" onclick="showPWAInfo()">PWA Info</button>
+            </div>
+        </div>
+
+        <!-- Bulk Upload -->
+        <div class="demo-section">
+            <h2>📤 Bulk Document Upload</h2>
+            <p>Upload multiple documents at once with progress tracking and validation.</p>
+
+            <div id="bulk-upload-demo"></div>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="demo-section">
+            <h2>⌨️ Enhanced Keyboard Shortcuts</h2>
+            <p>Navigate faster with powerful keyboard shortcuts.</p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Quick Search</h3>
+                    <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🗂️</div>
+                    <h3>Go to Cases</h3>
+                    <p>Press <kbd>G</kbd> then <kbd>C</kbd></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Go to Documents</h3>
+                    <p>Press <kbd>G</kbd> then <kbd>D</kbd></p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">❓</div>
+                    <h3>Show All Shortcuts</h3>
+                    <p>Press <kbd>?</kbd> or <kbd>Ctrl</kbd> + <kbd>/</kbd></p>
+                </div>
+            </div>
+
+            <div class="demo-actions" style="margin-top: var(--spacing-lg);">
+                <button class="btn btn-primary" onclick="EnhancedShortcuts.showHelp()">Show Shortcuts Help</button>
+                <button class="btn btn-outline" onclick="testShortcut()">Test Shortcut</button>
+            </div>
+        </div>
+
+        <!-- Back to Home -->
+        <div style="text-align: center; margin-top: var(--spacing-2xl);">
+            <a href="index.html" class="btn btn-outline">← Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="mock-data.js"></script>
+    <script src="utils.js"></script>
+    <script src="components.js"></script>
+    <script src="ui-polish.js"></script>
+    <script src="pwa-init.js"></script>
+    <script src="bulk-upload.js"></script>
+    <script src="enhanced-shortcuts.js"></script>
+
+    <script>
+        // Initialize bulk uploader
+        BulkUploader.init('bulk-upload-demo', {
+            caseId: 'CASE001',
+            onComplete: (files) => {
+                console.log('Upload complete:', files);
+                showToast(`Successfully uploaded ${files.length} files`, 'success');
+            }
+        });
+
+        // Check PWA status
+        async function checkPWAStatus() {
+            // Service Worker status
+            if ('serviceWorker' in navigator) {
+                const registration = await navigator.serviceWorker.getRegistration();
+                const swStatus = document.getElementById('sw-status');
+                if (registration) {
+                    swStatus.textContent = 'Active';
+                    swStatus.className = 'status-badge status-active';
+                } else {
+                    swStatus.textContent = 'Inactive';
+                    swStatus.className = 'status-badge status-inactive';
+                }
+            }
+
+            // Notification status
+            const notifStatus = document.getElementById('notif-status');
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    notifStatus.textContent = 'Enabled';
+                    notifStatus.className = 'status-badge status-active';
+                } else {
+                    notifStatus.textContent = 'Disabled';
+                    notifStatus.className = 'status-badge status-inactive';
+                }
+            }
+
+            // Cache info
+            if (PWAManager && typeof PWAManager.getCacheSize === 'function') {
+                const cacheInfo = await PWAManager.getCacheSize();
+                if (cacheInfo) {
+                    document.getElementById('cache-info').textContent =
+                        `${(cacheInfo.usage / 1024 / 1024).toFixed(2)} MB used`;
+                }
+            }
+        }
+
+        // Test offline mode
+        function testOfflineMode() {
+            window.location.href = 'offline.html';
+        }
+
+        // Request notifications
+        async function requestNotifications() {
+            if (PWAManager && typeof PWAManager.requestNotificationPermission === 'function') {
+                const granted = await PWAManager.requestNotificationPermission();
+                if (granted) {
+                    showToast('Notifications enabled!', 'success');
+                    checkPWAStatus();
+                } else {
+                    showToast('Notification permission denied', 'error');
+                }
+            }
+        }
+
+        // Show PWA info
+        function showPWAInfo() {
+            const isInstalled = PWAManager && PWAManager.isInstalled();
+            const isSupported = PWAManager && PWAManager.isSupported();
+
+            alert(`PWA Status:\n\nSupported: ${isSupported ? 'Yes' : 'No'}\nInstalled: ${isInstalled ? 'Yes' : 'No'}\n\nService Worker: ${('serviceWorker' in navigator) ? 'Supported' : 'Not Supported'}\nNotifications: ${('Notification' in window) ? 'Supported' : 'Not Supported'}\nBackground Sync: ${('sync' in ServiceWorkerRegistration.prototype) ? 'Supported' : 'Not Supported'}`);
+        }
+
+        // Clear all caches
+        async function clearAllCaches() {
+            if (confirm('Are you sure you want to clear all caches? This will remove all offline data.')) {
+                if (PWAManager && typeof PWAManager.clearCaches === 'function') {
+                    await PWAManager.clearCaches();
+                    showToast('All caches cleared', 'success');
+                    checkPWAStatus();
+                }
+            }
+        }
+
+        // Test shortcut
+        function testShortcut() {
+            showToast('Try pressing "G" then "C" to go to Cases page', 'info', 5000);
+        }
+
+        // Initialize
+        checkPWAStatus();
+    </script>
+</body>
+
+</html>

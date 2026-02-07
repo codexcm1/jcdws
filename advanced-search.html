@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Search - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-2xl);
+        }
+
+        .search-header {
+            text-align: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .search-title {
+            font-size: var(--font-size-4xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .search-form {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-2xl);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .search-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+        }
+
+        .saved-searches {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .saved-search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .saved-search-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-results {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .results-grid {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        @media (max-width: 768px) {
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="dashboard-lawyer.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="documents.html" class="navbar-link">Documents</a></li>
+                <li><a href="hearings.html" class="navbar-link">Hearings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="search-container">
+        <div class="search-header">
+            <h1 class="search-title">Advanced Search</h1>
+            <p style="color: var(--color-text-secondary); font-size: var(--font-size-lg);">
+                Search cases by multiple criteria
+            </p>
+        </div>
+
+        <!-- Saved Searches -->
+        <div class="saved-searches" id="savedSearchesSection" style="display: none;">
+            <h3 style="margin-bottom: var(--spacing-md);">Saved Searches</h3>
+            <div id="savedSearchesList"></div>
+        </div>
+
+        <!-- Search Form -->
+        <div class="search-form">
+            <div class="search-grid">
+                <div class="form-group">
+                    <label for="caseId">Case ID</label>
+                    <input type="text" id="caseId" class="form-control" placeholder="e.g., CAS/2026/001">
+                </div>
+
+                <div class="form-group">
+                    <label for="partyName">Party Name</label>
+                    <input type="text" id="partyName" class="form-control" placeholder="Petitioner or Respondent">
+                </div>
+
+                <div class="form-group">
+                    <label for="advocateName">Advocate Name</label>
+                    <input type="text" id="advocateName" class="form-control" placeholder="Lawyer name">
+                </div>
+
+                <div class="form-group">
+                    <label for="courtNumber">Court Number</label>
+                    <input type="text" id="courtNumber" class="form-control" placeholder="e.g., Court Room 5">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseType">Case Type</label>
+                    <select id="caseType" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Criminal">Criminal</option>
+                        <option value="Family">Family</option>
+                        <option value="Property">Property</option>
+                        <option value="Corporate">Corporate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseStatus">Status</label>
+                    <select id="caseStatus" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="FILED">Filed</option>
+                        <option value="UNDER_REVIEW">Under Review</option>
+                        <option value="HEARING_SCHEDULED">Hearing Scheduled</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="JUDGMENT_RESERVED">Judgment Reserved</option>
+                        <option value="CLOSED">Closed</option>
+                        <option value="DISMISSED">Dismissed</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filingDateFrom">Filing Date From</label>
+                    <input type="date" id="filingDateFrom" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="filingDateTo">Filing Date To</label>
+                    <input type="date" id="filingDateTo" class="form-control">
+                </div>
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="fullTextSearch">Full Text Search</label>
+                    <input type="text" id="fullTextSearch" class="form-control"
+                        placeholder="Search in case descriptions and documents">
+                </div>
+            </div>
+
+            <div class="search-actions">
+                <button class="btn btn-outline" onclick="resetSearch()">Reset</button>
+                <button class="btn btn-outline" onclick="saveSearch()">Save Search</button>
+                <button class="btn btn-primary" onclick="performSearch()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="search-results" id="searchResults" style="display: none;">
+            <div class="results-header">
+                <h3 id="resultsCount">0 Results Found</h3>
+                <div style="display: flex; gap: var(--spacing-sm);">
+                    <button class="btn btn-sm btn-outline" onclick="exportResults('csv')">Export CSV</button>
+                    <button class="btn btn-sm btn-outline" onclick="exportResults('pdf')">Export PDF</button>
+                </div>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="case-workflow.js"></script>
+    <script>
+        // Check authentication
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        let searchResults = [];
+
+        // Initialize page
+        function initPage() {
+            loadSavedSearches();
+
+            // Keyboard shortcut: Ctrl+K focuses search
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    document.getElementById('caseId').focus();
+                }
+            });
+        }
+
+        // Perform search
+        function performSearch() {
+            const criteria = {
+                caseId: document.getElementById('caseId').value.trim(),
+                partyName: document.getElementById('partyName').value.trim(),
+                advocateName: document.getElementById('advocateName').value.trim(),
+                courtNumber: document.getElementById('courtNumber').value.trim(),
+                caseType: document.getElementById('caseType').value,
+                caseStatus: document.getElementById('caseStatus').value,
+                filingDateFrom: document.getElementById('filingDateFrom').value,
+                filingDateTo: document.getElementById('filingDateTo').value,
+                fullTextSearch: document.getElementById('fullTextSearch').value.trim()
+            };
+
+            // Filter cases based on criteria
+            let results = mockCases || [];
+
+            if (criteria.caseId) {
+                results = results.filter(c =>
+                    c.caseNumber.toLowerCase().includes(criteria.caseId.toLowerCase())
+                );
+            }
+
+            if (criteria.partyName) {
+                results = results.filter(c =>
+                    c.title.toLowerCase().includes(criteria.partyName.toLowerCase())
+                );
+            }
+
+            if (criteria.advocateName) {
+                results = results.filter(c => {
+                    const lawyer = mockUsers.find(u => u.id === c.lawyerId);
+                    return lawyer && lawyer.name.toLowerCase().includes(criteria.advocateName.toLowerCase());
+                });
+            }
+
+            if (criteria.courtNumber) {
+                results = results.filter(c =>
+                    c.court.toLowerCase().includes(criteria.courtNumber.toLowerCase())
+                );
+            }
+
+            if (criteria.caseType) {
+                results = results.filter(c => c.type === criteria.caseType);
+            }
+
+            if (criteria.caseStatus) {
+                results = results.filter(c => c.status === criteria.caseStatus);
+            }
+
+            if (criteria.filingDateFrom) {
+                results = results.filter(c =>
+                    new Date(c.filingDate) >= new Date(criteria.filingDateFrom)
+                );
+            }
+
+            if (criteria.filingDateTo) {
+                results = results.filter(c =>
+                    new Date(c.filingDate) <= new Date(criteria.filingDateTo)
+                );
+            }
+
+            if (criteria.fullTextSearch) {
+                results = results.filter(c =>
+                    c.title.toLowerCase().includes(criteria.fullTextSearch.toLowerCase()) ||
+                    c.description?.toLowerCase().includes(criteria.fullTextSearch.toLowerCase())
+                );
+            }
+
+            searchResults = results;
+            displayResults(results);
+        }
+
+        // Display search results
+        function displayResults(results) {
+            const resultsSection = document.getElementById('searchResults');
+            const resultsCount = document.getElementById('resultsCount');
+            const resultsGrid = document.getElementById('resultsGrid');
+
+            resultsSection.style.display = 'block';
+            resultsCount.textContent = `${results.length} Result${results.length !== 1 ? 's' : ''} Found`;
+
+            if (results.length === 0) {
+                resultsGrid.innerHTML = createEmptyState('No Results Found', 'Try adjusting your search criteria');
+                return;
+            }
+
+            resultsGrid.innerHTML = results.map(caseData => createCaseCard(caseData)).join('');
+        }
+
+        // Reset search
+        function resetSearch() {
+            document.getElementById('caseId').value = '';
+            document.getElementById('partyName').value = '';
+            document.getElementById('advocateName').value = '';
+            document.getElementById('courtNumber').value = '';
+            document.getElementById('caseType').value = '';
+            document.getElementById('caseStatus').value = '';
+            document.getElementById('filingDateFrom').value = '';
+            document.getElementById('filingDateTo').value = '';
+            document.getElementById('fullTextSearch').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+            searchResults = [];
+        }
+
+        // Save search
+        function saveSearch() {
+            const searchName = prompt('Enter a name for this search:');
+            if (!searchName) return;
+
+            const criteria = {
+                name: searchName,
+                caseId: document.getElementById('caseId').value,
+                partyName: document.getElementById('partyName').value,
+                advocateName: document.getElementById('advocateName').value,
+                courtNumber: document.getElementById('courtNumber').value,
+                caseType: document.getElementById('caseType').value,
+                caseStatus: document.getElementById('caseStatus').value,
+                filingDateFrom: document.getElementById('filingDateFrom').value,
+                filingDateTo: document.getElementById('filingDateTo').value,
+                fullTextSearch: document.getElementById('fullTextSearch').value,
+                savedAt: new Date().toISOString()
+            };
+
+            const savedSearches = getFromStorage('savedSearches', []);
+            savedSearches.push(criteria);
+            saveToStorage('savedSearches', savedSearches);
+
+            showToast('Search saved successfully', 'success');
+            loadSavedSearches();
+        }
+
+        // Load saved searches
+        function loadSavedSearches() {
+            const savedSearches = getFromStorage('savedSearches', []);
+            const section = document.getElementById('savedSearchesSection');
+            const list = document.getElementById('savedSearchesList');
+
+            if (savedSearches.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            list.innerHTML = savedSearches.map((search, index) => `
+                <div class="saved-search-item">
+                    <div>
+                        <h4 style="margin-bottom: 4px;">${search.name}</h4>
+                        <p class="text-secondary text-sm">Saved on ${formatDateIndian(search.savedAt)}</p>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-sm);">
+                        <button class="btn btn-sm btn-primary" onclick="loadSearch(${index})">Load</button>
+                        <button class="btn btn-sm btn-outline" onclick="deleteSavedSearch(${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load saved search
+        function loadSearch(index) {
+            const savedSearches = getFromStorage('savedSearches', []);
+            const search = savedSearches[index];
+
+            document.getElementById('caseId').value = search.caseId || '';
+            document.getElementById('partyName').value = search.partyName || '';
+            document.getElementById('advocateName').value = search.advocateName || '';
+            document.getElementById('courtNumber').value = search.courtNumber || '';
+            document.getElementById('caseType').value = search.caseType || '';
+            document.getElementById('caseStatus').value = search.caseStatus || '';
+            document.getElementById('filingDateFrom').value = search.filingDateFrom || '';
+            document.getElementById('filingDateTo').value = search.filingDateTo || '';
+            document.getElementById('fullTextSearch').value = search.fullTextSearch || '';
+
+            showToast('Search loaded', 'success');
+            performSearch();
+        }
+
+        // Delete saved search
+        function deleteSavedSearch(index) {
+            if (!confirm('Delete this saved search?')) return;
+
+            const savedSearches = getFromStorage('savedSearches', []);
+            savedSearches.splice(index, 1);
+            saveToStorage('savedSearches', savedSearches);
+
+            showToast('Search deleted', 'success');
+            loadSavedSearches();
+        }
+
+        // Export results
+        function exportResults(format) {
+            if (searchResults.length === 0) {
+                showToast('No results to export', 'warning');
+                return;
+            }
+
+            const exportData = searchResults.map(c => ({
+                'Case Number': c.caseNumber,
+                'Title': c.title,
+                'Type': c.type,
+                'Status': getStatusConfig(c.status).label,
+                'Court': c.court,
+                'Filing Date': formatDateIndian(c.filingDate),
+                'Priority': c.priority
+            }));
+
+            if (format === 'csv') {
+                exportToCSV(exportData, `search_results_${new Date().toISOString().split('T')[0]}.csv`);
+                showToast('Results exported to CSV', 'success');
+            } else if (format === 'pdf') {
+                showToast('PDF export feature coming soon', 'info');
+            }
+        }
+
+        // Toggle navigation
+        function toggleNav() {
+            const nav = document.querySelector('.navbar-nav');
+            nav.classList.toggle('active');
+        }
+
+        // Initialize on page load
+        initPage();
+    </script>
+</body>
+
+</html>

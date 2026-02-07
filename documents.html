@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .documents-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .upload-zone {
+            background-color: var(--color-bg-primary);
+            border: 2px dashed var(--color-border-light);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-4xl);
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.1);
+        }
+
+        .filters-bar {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .document-card {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--color-border-light);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .document-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .document-icon {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 113, 227, 0.1);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="documents.html" class="navbar-link active">Documents</a></li>
+                <li><a href="hearings.html" class="navbar-link">Hearings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="documents-container">
+        <div class="page-header">
+            <div>
+                <h1
+                    style="font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); margin-bottom: var(--spacing-sm);">
+                    Documents</h1>
+                <p style="color: var(--color-text-secondary); font-size: var(--font-size-lg);">
+                    Manage case documents and files
+                </p>
+            </div>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+            data-permission="DOCUMENT_UPLOAD">
+            <input type="file" id="fileInput" multiple style="display: none;" onchange="handleFileSelect(event)">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="margin: 0 auto var(--spacing-md); color: var(--color-primary);">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <h3 style="margin-bottom: var(--spacing-sm);">Drop files here or click to upload</h3>
+            <p style="color: var(--color-text-secondary);">Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 10MB)</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="searchInput">Search</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Document name...">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filterType">File Type</label>
+                    <select id="filterType" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="pdf">PDF</option>
+                        <option value="doc">Word</option>
+                        <option value="image">Image</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filterCase">Case</label>
+                    <select id="filterCase" class="form-control">
+                        <option value="">All Cases</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy" class="form-control">
+                        <option value="date-desc">Upload Date (Newest)</option>
+                        <option value="date-asc">Upload Date (Oldest)</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="size-desc">Size (Largest)</option>
+                        <option value="size-asc">Size (Smallest)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: var(--spacing-md);">
+                <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+
+        <!-- Documents Grid -->
+        <div id="documentsGrid" class="documents-grid">
+            <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Pagination -->
+        <div id="paginationContainer"
+            style="display: flex; justify-content: center; align-items: center; gap: var(--spacing-md); margin-top: var(--spacing-2xl);">
+            <!-- Populated by JavaScript -->
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        let currentPage = 1;
+        const docsPerPage = 12;
+        let filteredDocs = [];
+        let allDocs = [];
+
+        function initPage() {
+            initializeRBAC();
+            loadDocuments();
+            populateCaseFilter();
+            setupEventListeners();
+            setupDragAndDrop();
+        }
+
+        function loadDocuments() {
+            allDocs = mockDocuments || [];
+            applyFilters();
+        }
+
+        function populateCaseFilter() {
+            const select = document.getElementById('filterCase');
+            mockCases.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = c.caseNumber;
+                select.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(applyFilters, 300));
+            document.getElementById('filterType').addEventListener('change', applyFilters);
+            document.getElementById('filterCase').addEventListener('change', applyFilters);
+            document.getElementById('sortBy').addEventListener('change', applyFilters);
+        }
+
+        function setupDragAndDrop() {
+            const zone = document.getElementById('uploadZone');
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+        }
+
+        function handleFileSelect(event) {
+            handleFiles(event.target.files);
+        }
+
+        function handleFiles(files) {
+            if (!hasPermission(currentUser, PERMISSIONS.DOCUMENT_UPLOAD)) {
+                showToast('You do not have permission to upload documents', 'error');
+                return;
+            }
+
+            Array.from(files).forEach(file => {
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast(`${file.name} is too large (max 10MB)`, 'error');
+                    return;
+                }
+
+                showToast(`Uploading ${file.name}...`, 'info');
+                // Simulate upload
+                setTimeout(() => {
+                    showToast(`${file.name} uploaded successfully`, 'success');
+                }, 1000);
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('filterType').value;
+            const caseFilter = document.getElementById('filterCase').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            let docs = [...allDocs];
+
+            if (searchTerm) {
+                docs = docs.filter(d => d.name.toLowerCase().includes(searchTerm));
+            }
+
+            if (typeFilter) {
+                docs = docs.filter(d => d.type.toLowerCase().includes(typeFilter));
+            }
+
+            if (caseFilter) {
+                docs = docs.filter(d => d.caseId === caseFilter);
+            }
+
+            docs = sortDocuments(docs, sortBy);
+
+            filteredDocs = docs;
+            currentPage = 1;
+            renderDocuments();
+        }
+
+        function sortDocuments(docs, sortBy) {
+            const sorted = [...docs];
+
+            switch (sortBy) {
+                case 'date-desc':
+                    return sorted.sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+                case 'date-asc':
+                    return sorted.sort((a, b) => new Date(a.uploadDate) - new Date(b.uploadDate));
+                case 'name-asc':
+                    return sorted.sort((a, b) => a.name.localeCompare(b.name));
+                case 'name-desc':
+                    return sorted.sort((a, b) => b.name.localeCompare(a.name));
+                case 'size-desc':
+                    return sorted.sort((a, b) => b.size - a.size);
+                case 'size-asc':
+                    return sorted.sort((a, b) => a.size - b.size);
+                default:
+                    return sorted;
+            }
+        }
+
+        function renderDocuments() {
+            const container = document.getElementById('documentsGrid');
+            const paginatedData = paginate(filteredDocs, currentPage, docsPerPage);
+
+            if (paginatedData.items.length === 0) {
+                container.innerHTML = createEmptyState('No Documents Found', 'Upload documents or adjust your filters');
+                document.getElementById('paginationContainer').innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = paginatedData.items.map(doc => createDocumentCard(doc)).join('');
+            renderPagination(paginatedData);
+        }
+
+        function createDocumentCard(doc) {
+            const caseInfo = mockCases.find(c => c.id === doc.caseId);
+            const iconMap = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'jpg': '🖼️',
+                'png': '🖼️',
+                'jpeg': '🖼️'
+            };
+            const ext = doc.type.toLowerCase();
+            const icon = iconMap[ext] || '📎';
+
+            return `
+                <div class="document-card" onclick="viewDocument('${doc.id}')">
+                    <div class="document-icon">
+                        <span style="font-size: var(--font-size-3xl);">${icon}</span>
+                    </div>
+                    <h3 style="font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-sm);">
+                        ${truncateString(doc.name, 30)}
+                    </h3>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-md);">
+                        ${formatFileSize(doc.size)} • ${formatDateIndian(doc.uploadDate)}
+                    </div>
+                    ${caseInfo ? `
+                    <div style="font-size: var(--font-size-xs); color: var(--color-text-tertiary);">
+                        ${caseInfo.caseNumber}
+                    </div>
+                    ` : ''}
+                    <div style="display: flex; gap: var(--spacing-xs); margin-top: var(--spacing-md);">
+                        <button class="btn btn-sm btn-outline" onclick="event.stopPropagation(); downloadDocument('${doc.id}')">
+                            Download
+                        </button>
+                        ${hasPermission(currentUser, PERMISSIONS.DOCUMENT_DELETE) ? `
+                        <button class="btn btn-sm btn-error" onclick="event.stopPropagation(); deleteDocument('${doc.id}')">
+                            Delete
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPagination(paginatedData) {
+            const container = document.getElementById('paginationContainer');
+
+            if (paginatedData.totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = `
+                <button class="btn btn-outline btn-sm" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    Previous
+                </button>
+                <span style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+                    Page ${currentPage} of ${paginatedData.totalPages}
+                </span>
+                <button class="btn btn-outline btn-sm" onclick="changePage(${currentPage + 1})" ${currentPage === paginatedData.totalPages ? 'disabled' : ''}>
+                    Next
+                </button>
+            `;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredDocs.length / docsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderDocuments();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterCase').value = '';
+            document.getElementById('sortBy').value = 'date-desc';
+            applyFilters();
+        }
+
+        function viewDocument(docId) {
+            window.location.href = `document-viewer.html?id=${docId}`;
+        }
+
+        function downloadDocument(docId) {
+            showToast('Document download started', 'success');
+        }
+
+        function deleteDocument(docId) {
+            if (confirm('Are you sure you want to delete this document?')) {
+                showToast('Document deleted successfully', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>

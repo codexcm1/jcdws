@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .settings-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .settings-section {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .section-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-title {
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .setting-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--color-border-light);
+            transition: var(--transition-fast);
+            border-radius: 28px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition-fast);
+            border-radius: 50%;
+        }
+
+        input:checked+.toggle-slider {
+            background-color: var(--color-primary);
+        }
+
+        input:checked+.toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        .theme-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        .theme-option {
+            padding: var(--spacing-lg);
+            border: 2px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .theme-option:hover {
+            border-color: var(--color-primary);
+        }
+
+        .theme-option.active {
+            border-color: var(--color-primary);
+            background-color: rgba(0, 113, 227, 0.05);
+        }
+
+        .theme-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-full);
+            margin: 0 auto var(--spacing-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="profile.html" class="navbar-link">Profile</a></li>
+                <li><a href="settings.html" class="navbar-link active">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="settings-container">
+        <div style="margin-bottom: var(--spacing-2xl);">
+            <h1
+                style="font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); margin-bottom: var(--spacing-sm);">
+                Settings</h1>
+            <p style="color: var(--color-text-secondary); font-size: var(--font-size-lg);">
+                Manage your application preferences
+            </p>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-section">
+            <h2 class="section-title">Appearance</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Theme</div>
+                    <div class="setting-description">Choose your preferred color theme</div>
+                </div>
+            </div>
+            <div class="theme-preview">
+                <div class="theme-option active" onclick="setTheme('light')">
+                    <div class="theme-circle" style="background: linear-gradient(135deg, #f5f5f7, #ffffff);"></div>
+                    <div style="font-weight: var(--font-weight-semibold);">Light</div>
+                </div>
+                <div class="theme-option" onclick="setTheme('dark')">
+                    <div class="theme-circle" style="background: linear-gradient(135deg, #1c1c1e, #2c2c2e);"></div>
+                    <div style="font-weight: var(--font-weight-semibold);">Dark</div>
+                </div>
+                <div class="theme-option" onclick="setTheme('auto')">
+                    <div class="theme-circle" style="background: linear-gradient(90deg, #f5f5f7 50%, #1c1c1e 50%);">
+                    </div>
+                    <div style="font-weight: var(--font-weight-semibold);">Auto</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-section">
+            <h2 class="section-title">Notifications</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Email Notifications</div>
+                    <div class="setting-description">Receive email updates for important events</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="emailNotif" checked onchange="saveSetting('emailNotif', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Case Updates</div>
+                    <div class="setting-description">Notify me when case status changes</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="caseUpdates" checked onchange="saveSetting('caseUpdates', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Hearing Reminders</div>
+                    <div class="setting-description">Get reminders before scheduled hearings</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="hearingReminders" checked
+                        onchange="saveSetting('hearingReminders', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Document Uploads</div>
+                    <div class="setting-description">Notify when new documents are uploaded</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="docUploads" checked onchange="saveSetting('docUploads', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Messages</div>
+                    <div class="setting-description">Notify me of new messages</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="messages" checked onchange="saveSetting('messages', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Privacy & Security -->
+        <div class="settings-section">
+            <h2 class="section-title">Privacy & Security</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Two-Factor Authentication</div>
+                    <div class="setting-description">Add an extra layer of security to your account</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="twoFactor" onchange="toggle2FA(this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Login Alerts</div>
+                    <div class="setting-description">Get notified of new login attempts</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="loginAlerts" checked onchange="saveSetting('loginAlerts', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Session Timeout</div>
+                    <div class="setting-description">Automatically log out after inactivity</div>
+                </div>
+                <select class="form-control" style="width: 150px;" id="sessionTimeout"
+                    onchange="saveSetting('sessionTimeout', this.value)">
+                    <option value="15">15 minutes</option>
+                    <option value="30" selected>30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="120">2 hours</option>
+                    <option value="0">Never</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Language & Region -->
+        <div class="settings-section">
+            <h2 class="section-title">Language & Region</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Language</div>
+                    <div class="setting-description">Choose your preferred language</div>
+                </div>
+                <select class="form-control" style="width: 150px;" id="language"
+                    onchange="saveSetting('language', this.value)">
+                    <option value="en" selected>English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Date Format</div>
+                    <div class="setting-description">How dates should be displayed</div>
+                </div>
+                <select class="form-control" style="width: 150px;" id="dateFormat"
+                    onchange="saveSetting('dateFormat', this.value)">
+                    <option value="dd/mm/yyyy" selected>DD/MM/YYYY</option>
+                    <option value="mm/dd/yyyy">MM/DD/YYYY</option>
+                    <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Time Format</div>
+                    <div class="setting-description">12-hour or 24-hour clock</div>
+                </div>
+                <select class="form-control" style="width: 150px;" id="timeFormat"
+                    onchange="saveSetting('timeFormat', this.value)">
+                    <option value="12" selected>12-hour</option>
+                    <option value="24">24-hour</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Data & Storage -->
+        <div class="settings-section">
+            <h2 class="section-title">Data & Storage</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Auto-save Drafts</div>
+                    <div class="setting-description">Automatically save your work</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoSave" checked onchange="saveSetting('autoSave', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Clear Cache</div>
+                    <div class="setting-description">Remove temporary files and data</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="clearCache()">Clear</button>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Export Data</div>
+                    <div class="setting-description">Download all your data</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="exportData()">Export</button>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section" style="border: 1px solid var(--color-error);">
+            <h2 class="section-title" style="color: var(--color-error);">Danger Zone</h2>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Deactivate Account</div>
+                    <div class="setting-description">Temporarily disable your account</div>
+                </div>
+                <button class="btn btn-outline btn-sm"
+                    style="color: var(--color-error); border-color: var(--color-error);" onclick="deactivateAccount()">
+                    Deactivate
+                </button>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-title">Delete Account</div>
+                    <div class="setting-description">Permanently delete your account and all data</div>
+                </div>
+                <button class="btn btn-error btn-sm" onclick="deleteAccount()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        function initPage() {
+            initializeRBAC();
+            loadSettings();
+        }
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem(`settings_${currentUser.id}`) || '{}');
+
+            // Load saved settings
+            if (settings.emailNotif !== undefined) document.getElementById('emailNotif').checked = settings.emailNotif;
+            if (settings.caseUpdates !== undefined) document.getElementById('caseUpdates').checked = settings.caseUpdates;
+            if (settings.hearingReminders !== undefined) document.getElementById('hearingReminders').checked = settings.hearingReminders;
+            if (settings.docUploads !== undefined) document.getElementById('docUploads').checked = settings.docUploads;
+            if (settings.messages !== undefined) document.getElementById('messages').checked = settings.messages;
+            if (settings.twoFactor !== undefined) document.getElementById('twoFactor').checked = settings.twoFactor;
+            if (settings.loginAlerts !== undefined) document.getElementById('loginAlerts').checked = settings.loginAlerts;
+            if (settings.sessionTimeout) document.getElementById('sessionTimeout').value = settings.sessionTimeout;
+            if (settings.language) document.getElementById('language').value = settings.language;
+            if (settings.dateFormat) document.getElementById('dateFormat').value = settings.dateFormat;
+            if (settings.timeFormat) document.getElementById('timeFormat').value = settings.timeFormat;
+            if (settings.autoSave !== undefined) document.getElementById('autoSave').checked = settings.autoSave;
+        }
+
+        function saveSetting(key, value) {
+            const settings = JSON.parse(localStorage.getItem(`settings_${currentUser.id}`) || '{}');
+            settings[key] = value;
+            localStorage.setItem(`settings_${currentUser.id}`, JSON.stringify(settings));
+            showToast('Setting saved', 'success');
+        }
+
+        function setTheme(theme) {
+            document.querySelectorAll('.theme-option').forEach(el => el.classList.remove('active'));
+            event.target.closest('.theme-option').classList.add('active');
+            saveSetting('theme', theme);
+
+            if (theme === 'dark') {
+                showToast('Dark mode coming soon', 'info');
+            }
+        }
+
+        function toggle2FA(enabled) {
+            if (enabled) {
+                showToast('Two-factor authentication setup coming soon', 'info');
+                document.getElementById('twoFactor').checked = false;
+            } else {
+                saveSetting('twoFactor', false);
+            }
+        }
+
+        function clearCache() {
+            if (confirm('Are you sure you want to clear the cache? This will remove temporary data.')) {
+                showToast('Cache cleared successfully', 'success');
+            }
+        }
+
+        function exportData() {
+            showToast('Preparing data export...', 'info');
+            setTimeout(() => {
+                showToast('Data export feature coming soon', 'info');
+            }, 1000);
+        }
+
+        function deactivateAccount() {
+            if (confirm('Are you sure you want to deactivate your account? You can reactivate it later.')) {
+                showToast('Account deactivation feature coming soon', 'info');
+            }
+        }
+
+        function deleteAccount() {
+            const confirmation = prompt('Type "DELETE" to confirm account deletion:');
+            if (confirmation === 'DELETE') {
+                showToast('Account deletion feature coming soon', 'info');
+            }
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .notifications-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .filters-bar {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .notification-item {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: var(--spacing-md);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notification-item.unread {
+            background-color: rgba(0, 113, 227, 0.05);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .notification-item.priority-high {
+            border-left-color: var(--color-error);
+        }
+
+        .notification-item.priority-medium {
+            border-left-color: var(--color-warning);
+        }
+
+        .notification-item.priority-low {
+            border-left-color: var(--color-info);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-lg);
+        }
+
+        .notification-icon.type-case {
+            background-color: rgba(0, 113, 227, 0.1);
+            color: var(--color-primary);
+        }
+
+        .notification-icon.type-hearing {
+            background-color: rgba(52, 199, 89, 0.1);
+            color: var(--color-success);
+        }
+
+        .notification-icon.type-document {
+            background-color: rgba(255, 149, 0, 0.1);
+            color: var(--color-warning);
+        }
+
+        .notification-icon.type-message {
+            background-color: rgba(175, 82, 222, 0.1);
+            color: #af52de;
+        }
+
+        .notification-icon.type-system {
+            background-color: rgba(142, 142, 147, 0.1);
+            color: var(--color-text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="messages.html" class="navbar-link">Messages</a></li>
+                <li><a href="notifications.html" class="navbar-link active">Notifications</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="notifications-container">
+        <div class="page-header">
+            <div>
+                <h1
+                    style="font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); margin-bottom: var(--spacing-sm);">
+                    Notifications
+                </h1>
+                <p style="color: var(--color-text-secondary); font-size: var(--font-size-lg);">
+                    Stay updated with important alerts
+                </p>
+            </div>
+            <div style="display: flex; gap: var(--spacing-sm);">
+                <button class="btn btn-outline" onclick="markAllAsRead()">
+                    Mark All Read
+                </button>
+                <button class="btn btn-outline" onclick="clearAll()">
+                    Clear All
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filterType">Type</label>
+                    <select id="filterType" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="CASE_UPDATE">Case Updates</option>
+                        <option value="HEARING_REMINDER">Hearing Reminders</option>
+                        <option value="DOCUMENT_UPLOAD">Document Uploads</option>
+                        <option value="MESSAGE_RECEIVED">Messages</option>
+                        <option value="SYSTEM">System</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filterPriority">Priority</label>
+                    <select id="filterPriority" class="form-control">
+                        <option value="">All Priorities</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus" class="form-control">
+                        <option value="">All</option>
+                        <option value="unread">Unread Only</option>
+                        <option value="read">Read Only</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: var(--spacing-md);">
+                <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div id="notificationsList">
+            <!-- Populated by JavaScript -->
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        let notifications = [];
+        let filteredNotifications = [];
+
+        function initPage() {
+            initializeRBAC();
+            loadNotifications();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('filterType').addEventListener('change', applyFilters);
+            document.getElementById('filterPriority').addEventListener('change', applyFilters);
+            document.getElementById('filterStatus').addEventListener('change', applyFilters);
+        }
+
+        function loadNotifications() {
+            // Generate mock notifications
+            const types = [
+                { type: 'CASE_UPDATE', icon: '📋', title: 'Case Status Updated' },
+                { type: 'HEARING_REMINDER', icon: '📅', title: 'Upcoming Hearing' },
+                { type: 'DOCUMENT_UPLOAD', icon: '📄', title: 'New Document Uploaded' },
+                { type: 'MESSAGE_RECEIVED', icon: '💬', title: 'New Message' },
+                { type: 'SYSTEM', icon: '⚙️', title: 'System Notification' }
+            ];
+
+            const priorities = ['HIGH', 'MEDIUM', 'LOW'];
+
+            notifications = Array.from({ length: 15 }, (_, i) => {
+                const typeInfo = types[Math.floor(Math.random() * types.length)];
+                const priority = priorities[Math.floor(Math.random() * priorities.length)];
+                const isRead = Math.random() > 0.4;
+
+                return {
+                    id: `notif_${i}`,
+                    type: typeInfo.type,
+                    icon: typeInfo.icon,
+                    title: typeInfo.title,
+                    message: `This is a sample notification message ${i + 1}`,
+                    priority: priority,
+                    timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+                    read: isRead,
+                    actionUrl: typeInfo.type === 'CASE_UPDATE' ? 'cases.html' : null
+                };
+            });
+
+            notifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const typeFilter = document.getElementById('filterType').value;
+            const priorityFilter = document.getElementById('filterPriority').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            let filtered = [...notifications];
+
+            if (typeFilter) {
+                filtered = filtered.filter(n => n.type === typeFilter);
+            }
+
+            if (priorityFilter) {
+                filtered = filtered.filter(n => n.priority === priorityFilter);
+            }
+
+            if (statusFilter === 'unread') {
+                filtered = filtered.filter(n => !n.read);
+            } else if (statusFilter === 'read') {
+                filtered = filtered.filter(n => n.read);
+            }
+
+            filteredNotifications = filtered;
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+
+            if (filteredNotifications.length === 0) {
+                container.innerHTML = createEmptyState('No Notifications', 'You\'re all caught up!');
+                return;
+            }
+
+            container.innerHTML = filteredNotifications.map(notif => {
+                const typeClass = `type-${notif.type.toLowerCase().split('_')[0]}`;
+
+                return `
+                    <div class="notification-item ${notif.read ? '' : 'unread'} priority-${notif.priority.toLowerCase()}" 
+                         onclick="handleNotificationClick('${notif.id}')">
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <div class="notification-icon ${typeClass}">
+                                ${notif.icon}
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-xs);">
+                                    <h3 style="font-size: var(--font-size-base); font-weight: var(--font-weight-semibold);">
+                                        ${notif.title}
+                                    </h3>
+                                    <div style="display: flex; gap: var(--spacing-xs); align-items: center;">
+                                        <span class="badge badge-${getPriorityBadgeClass(notif.priority)} badge-sm">
+                                            ${notif.priority}
+                                        </span>
+                                        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); deleteNotification('${notif.id}')" title="Delete">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p style="color: var(--color-text-secondary); font-size: var(--font-size-sm); margin-bottom: var(--spacing-xs);">
+                                    ${notif.message}
+                                </p>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: var(--font-size-xs); color: var(--color-text-tertiary);">
+                                        ${formatRelativeTime(notif.timestamp)}
+                                    </span>
+                                    ${!notif.read ? `
+                                    <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); markAsRead('${notif.id}')">
+                                        Mark as Read
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getPriorityBadgeClass(priority) {
+            const classes = {
+                'HIGH': 'error',
+                'MEDIUM': 'warning',
+                'LOW': 'info'
+            };
+            return classes[priority] || 'secondary';
+        }
+
+        function handleNotificationClick(notifId) {
+            const notif = notifications.find(n => n.id === notifId);
+            if (!notif) return;
+
+            markAsRead(notifId);
+
+            if (notif.actionUrl) {
+                window.location.href = notif.actionUrl;
+            }
+        }
+
+        function markAsRead(notifId) {
+            const notif = notifications.find(n => n.id === notifId);
+            if (notif) {
+                notif.read = true;
+                applyFilters();
+            }
+        }
+
+        function markAllAsRead() {
+            notifications.forEach(n => n.read = true);
+            applyFilters();
+            showToast('All notifications marked as read', 'success');
+        }
+
+        function deleteNotification(notifId) {
+            notifications = notifications.filter(n => n.id !== notifId);
+            applyFilters();
+            showToast('Notification deleted', 'success');
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all notifications?')) {
+                notifications = [];
+                applyFilters();
+                showToast('All notifications cleared', 'success');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterPriority').value = '';
+            document.getElementById('filterStatus').value = '';
+            applyFilters();
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>

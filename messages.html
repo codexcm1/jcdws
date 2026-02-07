@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .messages-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+            gap: var(--spacing-xl);
+            height: calc(100vh - 120px);
+        }
+
+        .messages-sidebar {
+            background-color: var(--color-bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+        }
+
+        .messages-main {
+            background-color: var(--color-bg-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .thread-item {
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 1px solid transparent;
+        }
+
+        .thread-item:hover {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .thread-item.active {
+            background-color: rgba(0, 113, 227, 0.1);
+            border-color: var(--color-primary);
+        }
+
+        .thread-item.unread {
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .thread-item.unread::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-primary);
+            border-radius: var(--radius-full);
+            margin-right: var(--spacing-sm);
+        }
+
+        .messages-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .messages-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            margin-bottom: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+        }
+
+        .message-bubble.sent {
+            margin-left: auto;
+            background-color: var(--color-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble.received {
+            background-color: var(--color-bg-secondary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .messages-footer {
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .compose-area {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .messages-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .messages-sidebar {
+                display: none;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="messages.html" class="navbar-link active">Messages</a></li>
+                <li><a href="notifications.html" class="navbar-link">Notifications</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="messages-layout">
+        <!-- Sidebar -->
+        <div class="messages-sidebar">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h2 style="font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold);">Messages</h2>
+                <button class="btn btn-primary btn-sm" onclick="composeMessage()" data-permission="MESSAGE_SEND">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                <input type="text" id="searchThreads" class="form-control" placeholder="Search messages...">
+            </div>
+
+            <div id="threadsList">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="messages-main">
+            <div class="messages-header" id="messagesHeader">
+                <div style="text-align: center; color: var(--color-text-secondary);">
+                    Select a conversation to start messaging
+                </div>
+            </div>
+
+            <div class="messages-body" id="messagesBody">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div class="messages-footer" id="messagesFooter" style="display: none;">
+                <div class="compose-area">
+                    <textarea id="messageInput" class="form-control" rows="2" placeholder="Type your message..."
+                        style="flex: 1;"></textarea>
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        let currentThread = null;
+        let threads = [];
+
+        function initPage() {
+            initializeRBAC();
+            loadThreads();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchThreads').addEventListener('input', debounce(filterThreads, 300));
+            document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        function loadThreads() {
+            // Create mock threads from users
+            threads = mockUsers.filter(u => u.id !== currentUser.id).map(user => ({
+                id: `thread_${user.id}`,
+                userId: user.id,
+                userName: user.name,
+                userRole: user.role,
+                lastMessage: `Sample message from ${user.name}`,
+                lastMessageTime: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+                unread: Math.random() > 0.7,
+                messages: generateMockMessages(user)
+            }));
+
+            threads.sort((a, b) => new Date(b.lastMessageTime) - new Date(a.lastMessageTime));
+            renderThreads();
+        }
+
+        function generateMockMessages(user) {
+            const count = Math.floor(Math.random() * 5) + 2;
+            const messages = [];
+
+            for (let i = 0; i < count; i++) {
+                const isSent = Math.random() > 0.5;
+                messages.push({
+                    id: `msg_${i}`,
+                    from: isSent ? currentUser.id : user.id,
+                    to: isSent ? user.id : currentUser.id,
+                    content: `This is a sample message ${i + 1}`,
+                    timestamp: new Date(Date.now() - (count - i) * 60 * 60 * 1000).toISOString(),
+                    read: true
+                });
+            }
+
+            return messages;
+        }
+
+        function renderThreads(filter = '') {
+            const container = document.getElementById('threadsList');
+            const filtered = filter
+                ? threads.filter(t => t.userName.toLowerCase().includes(filter.toLowerCase()))
+                : threads;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--color-text-secondary); padding: var(--spacing-lg);">No conversations found</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(thread => `
+                <div class="thread-item ${thread.unread ? 'unread' : ''} ${currentThread?.id === thread.id ? 'active' : ''}" 
+                     onclick="selectThread('${thread.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-xs);">
+                        <div style="font-weight: var(--font-weight-semibold);">${thread.userName}</div>
+                        <div style="font-size: var(--font-size-xs); color: var(--color-text-tertiary);">
+                            ${formatRelativeTime(thread.lastMessageTime)}
+                        </div>
+                    </div>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                        ${getRoleDisplayName(thread.userRole)}
+                    </div>
+                    <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--spacing-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        ${thread.lastMessage}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterThreads() {
+            const filter = document.getElementById('searchThreads').value;
+            renderThreads(filter);
+        }
+
+        function selectThread(threadId) {
+            currentThread = threads.find(t => t.id === threadId);
+            if (currentThread) {
+                currentThread.unread = false;
+                renderThreads();
+                renderMessages();
+                document.getElementById('messagesFooter').style.display = 'block';
+            }
+        }
+
+        function renderMessages() {
+            if (!currentThread) return;
+
+            document.getElementById('messagesHeader').innerHTML = `
+                <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                    <div style="flex: 1;">
+                        <h3 style="font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-xs);">
+                            ${currentThread.userName}
+                        </h3>
+                        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                            ${getRoleDisplayName(currentThread.userRole)}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const messagesHtml = currentThread.messages.map(msg => {
+                const isSent = msg.from === currentUser.id;
+                return `
+                    <div class="message-bubble ${isSent ? 'sent' : 'received'}">
+                        <div>${msg.content}</div>
+                        <div style="font-size: var(--font-size-xs); margin-top: var(--spacing-xs); opacity: 0.8;">
+                            ${formatTime(msg.timestamp)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('messagesBody').innerHTML = messagesHtml;
+
+            // Scroll to bottom
+            const body = document.getElementById('messagesBody');
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!currentThread) return;
+
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+
+            if (!content) return;
+
+            if (!hasPermission(currentUser, PERMISSIONS.MESSAGE_SEND)) {
+                showToast('You do not have permission to send messages', 'error');
+                return;
+            }
+
+            const newMessage = {
+                id: `msg_${Date.now()}`,
+                from: currentUser.id,
+                to: currentThread.userId,
+                content: content,
+                timestamp: new Date().toISOString(),
+                read: false
+            };
+
+            currentThread.messages.push(newMessage);
+            currentThread.lastMessage = content;
+            currentThread.lastMessageTime = newMessage.timestamp;
+
+            input.value = '';
+            renderMessages();
+
+            // Re-sort threads
+            threads.sort((a, b) => new Date(b.lastMessageTime) - new Date(a.lastMessageTime));
+            renderThreads();
+        }
+
+        function composeMessage() {
+            showToast('Compose new message feature coming soon', 'info');
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>

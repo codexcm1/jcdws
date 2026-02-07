@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .analytics-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .chart-card {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+        }
+
+        .chart-title {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .bar-label {
+            min-width: 120px;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 32px;
+            background-color: var(--color-bg-secondary);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), #0051a8);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: var(--spacing-sm);
+            color: white;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            transition: width 1s ease-out;
+        }
+
+        .pie-chart {
+            display: flex;
+            gap: var(--spacing-xl);
+            align-items: center;
+        }
+
+        .pie-visual {
+            width: 200px;
+            height: 200px;
+            border-radius: var(--radius-full);
+            background: conic-gradient(var(--color-primary) 0deg 120deg,
+                    var(--color-success) 120deg 240deg,
+                    var(--color-warning) 240deg 300deg,
+                    var(--color-error) 300deg 360deg);
+        }
+
+        .pie-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: var(--radius-sm);
+        }
+
+        .line-chart {
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) 0;
+            border-bottom: 2px solid var(--color-border-light);
+        }
+
+        .line-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--color-primary), rgba(0, 113, 227, 0.5));
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            position: relative;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .line-bar:hover {
+            opacity: 0.8;
+        }
+
+        .line-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: var(--font-size-xs);
+            color: var(--color-text-tertiary);
+            white-space: nowrap;
+        }
+
+        .filters-bar {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .report-section {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--spacing-lg);
+        }
+
+        .report-table th {
+            text-align: left;
+            padding: var(--spacing-md);
+            border-bottom: 2px solid var(--color-border-light);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text-secondary);
+        }
+
+        .report-table td {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .report-table tr:hover {
+            background-color: var(--color-bg-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pie-chart {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="analytics.html" class="navbar-link active">Analytics</a></li>
+                <li><a href="settings.html" class="navbar-link">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="analytics-container">
+        <div style="margin-bottom: var(--spacing-2xl);">
+            <h1
+                style="font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); margin-bottom: var(--spacing-sm);">
+                Analytics & Reports
+            </h1>
+            <p style="color: var(--color-text-secondary); font-size: var(--font-size-lg);">
+                Insights and performance metrics
+            </p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div class="form-group" style="margin: 0; min-width: 150px;">
+                <label for="timeRange" style="font-size: var(--font-size-sm); margin-bottom: var(--spacing-xs);">Time
+                    Range</label>
+                <select id="timeRange" class="form-control" onchange="updateAnalytics()">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="365">Last Year</option>
+                    <option value="all">All Time</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 150px;">
+                <label for="caseType" style="font-size: var(--font-size-sm); margin-bottom: var(--spacing-xs);">Case
+                    Type</label>
+                <select id="caseType" class="form-control" onchange="updateAnalytics()">
+                    <option value="">All Types</option>
+                    <option value="Criminal">Criminal</option>
+                    <option value="Civil">Civil</option>
+                    <option value="Family">Family</option>
+                    <option value="Property">Property</option>
+                </select>
+            </div>
+            <div style="margin-left: auto; display: flex; gap: var(--spacing-sm); align-items: flex-end;">
+                <button class="btn btn-outline" onclick="exportReport()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export
+                </button>
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Generate Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(0, 113, 227, 0.1); color: var(--color-primary);">
+                    📊
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Cases</div>
+                    <div class="stat-value" id="totalCases">0</div>
+                    <div class="stat-change positive">+12% from last month</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(52, 199, 89, 0.1); color: var(--color-success);">
+                    ✅
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Cases Closed</div>
+                    <div class="stat-value" id="closedCases">0</div>
+                    <div class="stat-change positive">+8% from last month</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(255, 149, 0, 0.1); color: var(--color-warning);">
+                    ⏳
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Pending Cases</div>
+                    <div class="stat-value" id="pendingCases">0</div>
+                    <div class="stat-change negative">-5% from last month</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background-color: rgba(175, 82, 222, 0.1); color: #af52de;">
+                    📅
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">Avg. Resolution Time</div>
+                    <div class="stat-value" id="avgTime">0</div>
+                    <div class="stat-change positive">-3 days from last month</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid">
+            <!-- Case Status Distribution -->
+            <div class="chart-card">
+                <h3 class="chart-title">Case Status Distribution</h3>
+                <div class="pie-chart">
+                    <div class="pie-visual" id="statusPieChart"></div>
+                    <div class="pie-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--color-primary);"></div>
+                            <span>Active (33%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--color-success);"></div>
+                            <span>Closed (33%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--color-warning);"></div>
+                            <span>Pending (17%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--color-error);"></div>
+                            <span>Dismissed (17%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cases by Type -->
+            <div class="chart-card">
+                <h3 class="chart-title">Cases by Type</h3>
+                <div class="bar-chart">
+                    <div class="bar-item">
+                        <span class="bar-label">Criminal</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 35%;">35</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <span class="bar-label">Civil</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 28%;">28</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <span class="bar-label">Family</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 20%;">20</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <span class="bar-label">Property</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 12%;">12</div>
+                        </div>
+                    </div>
+                    <div class="bar-item">
+                        <span class="bar-label">Corporate</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: 5%;">5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Trend -->
+        <div class="chart-card" style="margin-bottom: var(--spacing-2xl);">
+            <h3 class="chart-title">Monthly Case Filings</h3>
+            <div class="line-chart" id="monthlyChart">
+                <div class="line-bar" style="height: 60%;">
+                    <div class="line-bar-label">Jan</div>
+                </div>
+                <div class="line-bar" style="height: 75%;">
+                    <div class="line-bar-label">Feb</div>
+                </div>
+                <div class="line-bar" style="height: 55%;">
+                    <div class="line-bar-label">Mar</div>
+                </div>
+                <div class="line-bar" style="height: 85%;">
+                    <div class="line-bar-label">Apr</div>
+                </div>
+                <div class="line-bar" style="height: 70%;">
+                    <div class="line-bar-label">May</div>
+                </div>
+                <div class="line-bar" style="height: 90%;">
+                    <div class="line-bar-label">Jun</div>
+                </div>
+                <div class="line-bar" style="height: 65%;">
+                    <div class="line-bar-label">Jul</div>
+                </div>
+                <div class="line-bar" style="height: 80%;">
+                    <div class="line-bar-label">Aug</div>
+                </div>
+                <div class="line-bar" style="height: 72%;">
+                    <div class="line-bar-label">Sep</div>
+                </div>
+                <div class="line-bar" style="height: 88%;">
+                    <div class="line-bar-label">Oct</div>
+                </div>
+                <div class="line-bar" style="height: 95%;">
+                    <div class="line-bar-label">Nov</div>
+                </div>
+                <div class="line-bar" style="height: 100%;">
+                    <div class="line-bar-label">Dec</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Report -->
+        <div class="report-section">
+            <h3 class="chart-title">Performance Report</h3>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Current Period</th>
+                        <th>Previous Period</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>New Cases Filed</td>
+                        <td>45</td>
+                        <td>38</td>
+                        <td style="color: var(--color-success);">+18.4%</td>
+                    </tr>
+                    <tr>
+                        <td>Cases Resolved</td>
+                        <td>32</td>
+                        <td>28</td>
+                        <td style="color: var(--color-success);">+14.3%</td>
+                    </tr>
+                    <tr>
+                        <td>Hearings Conducted</td>
+                        <td>78</td>
+                        <td>82</td>
+                        <td style="color: var(--color-error);">-4.9%</td>
+                    </tr>
+                    <tr>
+                        <td>Documents Processed</td>
+                        <td>156</td>
+                        <td>142</td>
+                        <td style="color: var(--color-success);">+9.9%</td>
+                    </tr>
+                    <tr>
+                        <td>Average Case Duration</td>
+                        <td>45 days</td>
+                        <td>52 days</td>
+                        <td style="color: var(--color-success);">-13.5%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        function initPage() {
+            initializeRBAC();
+            loadAnalytics();
+        }
+
+        function loadAnalytics() {
+            // Calculate statistics from mock data
+            const userCases = mockCases.filter(c => {
+                if (currentUser.role === 'LAWYER') {
+                    return c.lawyer?.id === currentUser.id;
+                } else if (currentUser.role === 'CLIENT' || currentUser.role === 'CITIZEN') {
+                    return c.client?.id === currentUser.id;
+                }
+                return true; // Admin/Staff see all
+            });
+
+            const totalCases = userCases.length;
+            const closedCases = userCases.filter(c => c.status === 'CLOSED').length;
+            const pendingCases = userCases.filter(c => ['PENDING', 'DOCUMENT_PENDING'].includes(c.status)).length;
+
+            document.getElementById('totalCases').textContent = totalCases;
+            document.getElementById('closedCases').textContent = closedCases;
+            document.getElementById('pendingCases').textContent = pendingCases;
+            document.getElementById('avgTime').textContent = '45 days';
+
+            animateCharts();
+        }
+
+        function animateCharts() {
+            // Animate bar charts
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 300);
+        }
+
+        function updateAnalytics() {
+            showToast('Updating analytics...', 'info');
+            setTimeout(() => {
+                loadAnalytics();
+                showToast('Analytics updated', 'success');
+            }, 500);
+        }
+
+        function exportReport() {
+            showToast('Preparing report export...', 'info');
+            setTimeout(() => {
+                showToast('Report export feature coming soon', 'info');
+            }, 1000);
+        }
+
+        function generateReport() {
+            showToast('Generating detailed report...', 'info');
+            setTimeout(() => {
+                showToast('Report generation feature coming soon', 'info');
+            }, 1000);
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>

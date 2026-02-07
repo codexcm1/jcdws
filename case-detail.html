@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Details - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .case-detail-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .case-header {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-2xl);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .case-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .case-number {
+            font-size: var(--font-size-sm);
+            color: var(--color-primary);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .case-title {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .case-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .meta-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-tertiary);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .meta-value {
+            font-size: var(--font-size-base);
+            color: var(--color-text-primary);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .case-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-xl);
+        }
+
+        .content-section {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .section-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .tabs {
+            display: flex;
+            gap: var(--spacing-sm);
+            border-bottom: 2px solid var(--color-border-light);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all var(--transition-fast);
+        }
+
+        .tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-md);
+            transition: all var(--transition-fast);
+        }
+
+        .document-item:hover {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .hearing-item {
+            padding: var(--spacing-md);
+            border-left: 3px solid var(--color-primary);
+            background-color: var(--color-bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        @media (max-width: 1024px) {
+            .case-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .case-header-top {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+
+            .case-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="documents.html" class="navbar-link">Documents</a></li>
+                <li><a href="hearings.html" class="navbar-link">Hearings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="case-detail-container">
+        <!-- Back Button -->
+        <div style="margin-bottom: var(--spacing-lg);">
+            <a href="cases.html" class="btn btn-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Cases
+            </a>
+        </div>
+
+        <!-- Case Header -->
+        <div class="case-header" id="caseHeader">
+            <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Case Content -->
+        <div class="case-content">
+            <!-- Main Content -->
+            <div>
+                <!-- Tabs -->
+                <div class="content-section">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('overview')">Overview</button>
+                        <button class="tab" onclick="switchTab('timeline')">Timeline</button>
+                        <button class="tab" onclick="switchTab('documents')">Documents</button>
+                        <button class="tab" onclick="switchTab('hearings')">Hearings</button>
+                        <button class="tab" onclick="switchTab('notes')">Notes</button>
+                    </div>
+
+                    <!-- Overview Tab -->
+                    <div id="overviewTab" class="tab-content active">
+                        <h3 style="margin-bottom: var(--spacing-md);">Case Description</h3>
+                        <p id="caseDescription"
+                            style="color: var(--color-text-secondary); line-height: 1.6; margin-bottom: var(--spacing-xl);">
+                        </p>
+
+                        <h3 style="margin-bottom: var(--spacing-md);">Parties Involved</h3>
+                        <div id="partiesInfo" style="margin-bottom: var(--spacing-xl);"></div>
+
+                        <h3 style="margin-bottom: var(--spacing-md);">Case Details</h3>
+                        <div id="caseDetailsInfo"></div>
+                    </div>
+
+                    <!-- Timeline Tab -->
+                    <div id="timelineTab" class="tab-content">
+                        <div id="statusTimeline">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Documents Tab -->
+                    <div id="documentsTab" class="tab-content">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                            <h3>Case Documents</h3>
+                            <button class="btn btn-primary btn-sm" onclick="uploadDocument()"
+                                data-permission="DOCUMENT_UPLOAD">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                Upload
+                            </button>
+                        </div>
+                        <div id="documentsList">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Hearings Tab -->
+                    <div id="hearingsTab" class="tab-content">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                            <h3>Scheduled Hearings</h3>
+                            <button class="btn btn-primary btn-sm" onclick="scheduleHearing()"
+                                data-permission="HEARING_SCHEDULE">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Schedule
+                            </button>
+                        </div>
+                        <div id="hearingsList">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Notes Tab -->
+                    <div id="notesTab" class="tab-content">
+                        <div style="margin-bottom: var(--spacing-lg);">
+                            <textarea id="caseNotes" class="form-control" rows="10"
+                                placeholder="Add case notes..."></textarea>
+                            <button class="btn btn-primary" style="margin-top: var(--spacing-md);"
+                                onclick="saveNotes()">
+                                Save Notes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Status Change -->
+                <div class="content-section" data-permission="CASE_STATUS_CHANGE">
+                    <div class="section-header">
+                        <h3 class="section-title">Change Status</h3>
+                    </div>
+                    <div id="statusChangeForm">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Quick Actions</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: var(--spacing-sm);">
+                        <button class="btn btn-outline" onclick="printCase()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2">
+                                </path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            Print Case
+                        </button>
+                        <button class="btn btn-outline" onclick="exportCase()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Export PDF
+                        </button>
+                        <button class="btn btn-outline" onclick="shareCase()" data-permission="MESSAGE_SEND">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                            Share
+                        </button>
+                        <button class="btn btn-error" onclick="deleteCase()" data-permission="CASE_DELETE">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path
+                                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                </path>
+                            </svg>
+                            Delete Case
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workflow Diagram -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Workflow</h3>
+                    </div>
+                    <div id="workflowDiagram" style="font-size: var(--font-size-xs);">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="case-workflow.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        // Check authentication
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        // Get case ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const caseId = urlParams.get('id');
+        const isNewCase = urlParams.get('new') === 'true';
+
+        let currentCase = null;
+
+        // Initialize page
+        function initPage() {
+            // Initialize RBAC
+            initializeRBAC();
+
+            if (isNewCase) {
+                showNewCaseForm();
+            } else if (caseId) {
+                loadCase(caseId);
+            } else {
+                showToast('Invalid case ID', 'error');
+                setTimeout(() => window.location.href = 'cases.html', 2000);
+            }
+        }
+
+        // Load case
+        function loadCase(id) {
+            currentCase = mockCases.find(c => c.id === id);
+
+            if (!currentCase) {
+                showToast('Case not found', 'error');
+                setTimeout(() => window.location.href = 'cases.html', 2000);
+                return;
+            }
+
+            // Check permission
+            if (!canViewCase(currentUser, currentCase)) {
+                showToast('You do not have permission to view this case', 'error');
+                setTimeout(() => window.location.href = 'cases.html', 2000);
+                return;
+            }
+
+            renderCaseHeader();
+            renderOverviewTab();
+            renderTimelineTab();
+            renderDocumentsTab();
+            renderHearingsTab();
+            renderStatusChangeForm();
+            renderWorkflowDiagram();
+            loadCaseNotes();
+        }
+
+        // Render case header
+        function renderCaseHeader() {
+            const statusBadge = createStatusBadgeEnhanced(currentCase.status);
+            const priorityBadge = createBadge(currentCase.priority, getPriorityClass(currentCase.priority));
+
+            document.getElementById('caseHeader').innerHTML = `
+                <div class="case-header-top">
+                    <div>
+                        <div class="case-number">${currentCase.caseNumber}</div>
+                        <h1 class="case-title">${currentCase.title}</h1>
+                        <div style="display: flex; gap: var(--spacing-sm);">
+                            ${statusBadge}
+                            ${priorityBadge}
+                            <span class="badge badge-secondary">${currentCase.type}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="case-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Filing Date</span>
+                        <span class="meta-value">${formatDateIndian(currentCase.filingDate)}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Court</span>
+                        <span class="meta-value">${currentCase.court}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Judge</span>
+                        <span class="meta-value">${currentCase.judge || 'Not Assigned'}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Next Hearing</span>
+                        <span class="meta-value">${currentCase.nextHearing ? formatDateIndian(currentCase.nextHearing) : 'Not Scheduled'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render overview tab
+        function renderOverviewTab() {
+            document.getElementById('caseDescription').textContent = currentCase.description || 'No description available.';
+
+            // Parties
+            const lawyer = mockUsers.find(u => u.id === currentCase.lawyerId);
+            const client = mockUsers.find(u => u.id === currentCase.clientId);
+
+            document.getElementById('partiesInfo').innerHTML = `
+                <div style="display: grid; gap: var(--spacing-md);">
+                    <div style="padding: var(--spacing-md); background-color: var(--color-bg-secondary); border-radius: var(--radius-lg);">
+                        <div style="font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-xs);">Petitioner</div>
+                        <div style="color: var(--color-text-secondary);">${currentCase.petitioner || 'N/A'}</div>
+                    </div>
+                    <div style="padding: var(--spacing-md); background-color: var(--color-bg-secondary); border-radius: var(--radius-lg);">
+                        <div style="font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-xs);">Respondent</div>
+                        <div style="color: var(--color-text-secondary);">${currentCase.respondent || 'N/A'}</div>
+                    </div>
+                    ${lawyer ? `
+                    <div style="padding: var(--spacing-md); background-color: var(--color-bg-secondary); border-radius: var(--radius-lg);">
+                        <div style="font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-xs);">Lawyer</div>
+                        <div style="color: var(--color-text-secondary);">${lawyer.name}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+
+            // Case details
+            document.getElementById('caseDetailsInfo').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <div class="meta-label">Case Type</div>
+                        <div class="meta-value">${currentCase.type}</div>
+                    </div>
+                    <div>
+                        <div class="meta-label">Priority</div>
+                        <div class="meta-value">${currentCase.priority}</div>
+                    </div>
+                    <div>
+                        <div class="meta-label">Court</div>
+                        <div class="meta-value">${currentCase.court}</div>
+                    </div>
+                    <div>
+                        <div class="meta-label">Last Updated</div>
+                        <div class="meta-value">${formatDateTime(currentCase.lastUpdated)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render timeline tab
+        function renderTimelineTab() {
+            const statusHistory = currentCase.statusHistory || [
+                {
+                    id: 'status_1',
+                    newStatus: currentCase.status,
+                    timestamp: currentCase.filingDate,
+                    changedBy: { name: 'System', role: 'ADMIN' },
+                    reason: 'Case filed'
+                }
+            ];
+
+            document.getElementById('statusTimeline').innerHTML = createStatusTimeline(statusHistory);
+        }
+
+        // Render documents tab
+        function renderDocumentsTab() {
+            const documents = mockDocuments.filter(d => d.caseId === currentCase.id);
+
+            if (documents.length === 0) {
+                document.getElementById('documentsList').innerHTML = createEmptyState('No Documents', 'Upload documents to get started');
+                return;
+            }
+
+            document.getElementById('documentsList').innerHTML = documents.map(doc => `
+                <div class="document-item">
+                    <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <div>
+                            <div style="font-weight: var(--font-weight-semibold);">${doc.name}</div>
+                            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                                ${formatFileSize(doc.size)} • ${formatDateIndian(doc.uploadDate)}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-xs);">
+                        <button class="btn btn-sm btn-outline" onclick="viewDocument('${doc.id}')">View</button>
+                        <button class="btn btn-sm btn-outline" onclick="downloadDocument('${doc.id}')">Download</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render hearings tab
+        function renderHearingsTab() {
+            const hearings = mockHearings.filter(h => h.caseId === currentCase.id);
+
+            if (hearings.length === 0) {
+                document.getElementById('hearingsList').innerHTML = createEmptyState('No Hearings', 'Schedule a hearing to get started');
+                return;
+            }
+
+            document.getElementById('hearingsList').innerHTML = hearings.map(hearing => `
+                <div class="hearing-item">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-sm);">
+                        <div>
+                            <div style="font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-xs);">
+                                ${hearing.title}
+                            </div>
+                            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                                ${formatDateTime(hearing.date)} • ${hearing.location}
+                            </div>
+                        </div>
+                        <span class="badge ${hearing.status === 'Scheduled' ? 'badge-primary' : 'badge-success'}">
+                            ${hearing.status}
+                        </span>
+                    </div>
+                    ${hearing.notes ? `<p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">${hearing.notes}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Render status change form
+        function renderStatusChangeForm() {
+            document.getElementById('statusChangeForm').innerHTML = createStatusChangeForm(currentCase, currentUser);
+        }
+
+        // Render workflow diagram
+        function renderWorkflowDiagram() {
+            document.getElementById('workflowDiagram').innerHTML = createWorkflowDiagram();
+        }
+
+        // Load case notes
+        function loadCaseNotes() {
+            const notes = localStorage.getItem(`case_notes_${currentCase.id}`) || '';
+            document.getElementById('caseNotes').value = notes;
+        }
+
+        // Save notes
+        function saveNotes() {
+            const notes = document.getElementById('caseNotes').value;
+            localStorage.setItem(`case_notes_${currentCase.id}`, notes);
+            showToast('Notes saved successfully', 'success');
+        }
+
+        // Switch tab
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        }
+
+        // Helper functions
+        function getPriorityClass(priority) {
+            const classes = { 'High': 'badge-error', 'Medium': 'badge-warning', 'Low': 'badge-info' };
+            return classes[priority] || 'badge-secondary';
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function uploadDocument() {
+            showToast('Upload document feature coming soon', 'info');
+        }
+
+        function scheduleHearing() {
+            showToast('Schedule hearing feature coming soon', 'info');
+        }
+
+        function viewDocument(docId) {
+            window.location.href = `document-viewer.html?id=${docId}`;
+        }
+
+        function downloadDocument(docId) {
+            showToast('Document download started', 'success');
+        }
+
+        function printCase() {
+            window.print();
+        }
+
+        function exportCase() {
+            showToast('Export PDF feature coming soon', 'info');
+        }
+
+        function shareCase() {
+            showToast('Share case feature coming soon', 'info');
+        }
+
+        function deleteCase() {
+            if (confirm('Are you sure you want to delete this case? This action cannot be undone.')) {
+                showToast('Case deleted successfully', 'success');
+                setTimeout(() => window.location.href = 'cases.html', 1500);
+            }
+        }
+
+        function showNewCaseForm() {
+            showToast('New case form coming soon', 'info');
+            setTimeout(() => window.location.href = 'cases.html', 2000);
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        // Initialize on page load
+        initPage();
+    </script>
+</body>
+
+</html>

@@ -139,6 +139,157 @@ const mockCases = [
     judge: 'Hon. Justice N.R. Kulkarni',
     description: 'Breach of contract case involving business agreement violations.',
     priority: 'MEDIUM'
+  },
+  {
+    id: 'CASE006',
+    caseNumber: 'CR/2024/004567',
+    title: 'Theft Case - State vs. Accused',
+    type: 'Criminal',
+    status: 'ACTIVE',
+    filingDate: '2024-02-01',
+    nextHearing: '2026-02-25',
+    lawyer: mockUsers.lawyer1,
+    client: mockUsers.client1,
+    court: 'Sessions Court, Delhi',
+    judge: 'Hon. Justice S.K. Verma',
+    description: 'Criminal case involving theft of valuable property.',
+    priority: 'HIGH'
+  },
+  {
+    id: 'CASE007',
+    caseNumber: 'CIV/2024/006789',
+    title: 'Landlord-Tenant Dispute',
+    type: 'Civil',
+    status: 'PENDING',
+    filingDate: '2024-01-10',
+    nextHearing: '2026-03-10',
+    lawyer: mockUsers.lawyer2,
+    client: mockUsers.client2,
+    court: 'Civil Court, Chennai',
+    judge: 'Hon. Justice T.R. Krishnan',
+    description: 'Dispute over rent arrears and property maintenance.',
+    priority: 'LOW'
+  },
+  {
+    id: 'CASE008',
+    caseNumber: 'FAM/2024/007890',
+    title: 'Child Custody Case',
+    type: 'Family',
+    status: 'HEARING_SCHEDULED',
+    filingDate: '2023-12-15',
+    nextHearing: '2026-02-18',
+    lawyer: mockUsers.lawyer1,
+    client: mockUsers.client1,
+    court: 'Family Court, Pune',
+    judge: 'Hon. Justice M.S. Patil',
+    description: 'Child custody dispute following divorce proceedings.',
+    priority: 'HIGH'
+  },
+  {
+    id: 'CASE009',
+    caseNumber: 'CIV/2024/008901',
+    title: 'Insurance Claim Dispute',
+    type: 'Civil',
+    status: 'ACTIVE',
+    filingDate: '2024-01-20',
+    nextHearing: '2026-03-01',
+    lawyer: mockUsers.lawyer2,
+    client: mockUsers.client2,
+    court: 'Commercial Court, Hyderabad',
+    judge: 'Hon. Justice K.V. Rao',
+    description: 'Dispute over insurance claim rejection.',
+    priority: 'MEDIUM'
+  },
+  {
+    id: 'CASE010',
+    caseNumber: 'CR/2024/009012',
+    title: 'Assault Case',
+    type: 'Criminal',
+    status: 'CLOSED',
+    filingDate: '2023-09-10',
+    nextHearing: null,
+    closedDate: '2024-11-20',
+    lawyer: mockUsers.lawyer1,
+    client: mockUsers.client1,
+    court: 'Magistrate Court, Kolkata',
+    judge: 'Hon. Justice B.K. Sen',
+    description: 'Criminal assault case resolved through settlement.',
+    priority: 'LOW'
+  },
+  {
+    id: 'CASE011',
+    caseNumber: 'CIV/2024/010123',
+    title: 'Employment Dispute',
+    type: 'Civil',
+    status: 'DOCUMENT_PENDING',
+    filingDate: '2024-02-05',
+    nextHearing: '2026-03-15',
+    lawyer: mockUsers.lawyer2,
+    client: mockUsers.client2,
+    court: 'Labour Court, Ahmedabad',
+    judge: 'Hon. Justice R.P. Shah',
+    description: 'Wrongful termination and compensation claim.',
+    priority: 'MEDIUM'
+  },
+  {
+    id: 'CASE012',
+    caseNumber: 'CR/2024/011234',
+    title: 'Fraud Investigation',
+    type: 'Criminal',
+    status: 'ACTIVE',
+    filingDate: '2024-01-05',
+    nextHearing: '2026-02-22',
+    lawyer: mockUsers.lawyer1,
+    client: mockUsers.client1,
+    court: 'Economic Offences Court, Mumbai',
+    judge: 'Hon. Justice V.K. Mehta',
+    description: 'Investigation into financial fraud and embezzlement.',
+    priority: 'HIGH'
+  },
+  {
+    id: 'CASE013',
+    caseNumber: 'FAM/2024/012345',
+    title: 'Adoption Petition',
+    type: 'Family',
+    status: 'PENDING',
+    filingDate: '2024-01-12',
+    nextHearing: '2026-03-20',
+    lawyer: mockUsers.lawyer2,
+    client: mockUsers.client2,
+    court: 'Family Court, Bangalore',
+    judge: 'Hon. Justice L.M. Nair',
+    description: 'Petition for legal adoption of minor child.',
+    priority: 'MEDIUM'
+  },
+  {
+    id: 'CASE014',
+    caseNumber: 'CIV/2024/013456',
+    title: 'Intellectual Property Dispute',
+    type: 'Civil',
+    status: 'HEARING_SCHEDULED',
+    filingDate: '2024-01-18',
+    nextHearing: '2026-02-27',
+    lawyer: mockUsers.lawyer1,
+    client: mockUsers.client1,
+    court: 'IP Tribunal, Delhi',
+    judge: 'Hon. Justice A.K. Jain',
+    description: 'Patent infringement and trademark violation case.',
+    priority: 'HIGH'
+  },
+  {
+    id: 'CASE015',
+    caseNumber: 'CR/2024/014567',
+    title: 'Drug Possession Case',
+    type: 'Criminal',
+    status: 'ACTIVE',
+    filingDate: '2024-02-08',
+    nextHearing: '2026-03-05',
+    lawyer: mockUsers.lawyer2,
+    client: mockUsers.client2,
+    court: 'NDPS Court, Goa',
+    judge: 'Hon. Justice P.D. Fernandes',
+    description: 'Case involving possession of prohibited substances.',
+    priority: 'HIGH'
   }
 ];
 
@@ -438,7 +589,7 @@ const MockDataHelpers = {
   getUserById: (id) => {
     return Object.values(mockUsers).find(user => user.id === id);
   },
-  
+
   // Get cases by user role
   getCasesByUser: (userId, role) => {
     if (role === 'LAWYER') {
@@ -450,32 +601,32 @@ const MockDataHelpers = {
     }
     return [];
   },
-  
+
   // Get documents by case
   getDocumentsByCase: (caseId) => {
     return mockDocuments.filter(doc => doc.caseId === caseId);
   },
-  
+
   // Get hearings by case
   getHearingsByCase: (caseId) => {
     return mockHearings.filter(hearing => hearing.caseId === caseId);
   },
-  
+
   // Get messages by user
   getMessagesByUser: (userId) => {
-    return mockMessages.filter(msg => 
+    return mockMessages.filter(msg =>
       msg.from.id === userId || msg.to.id === userId
     );
   },
-  
+
   // Get notifications by user
   getNotificationsByUser: (userId) => {
     return mockNotifications.filter(notif => notif.userId === userId);
   },
-  
+
   // Get unread notification count
   getUnreadNotificationCount: (userId) => {
-    return mockNotifications.filter(notif => 
+    return mockNotifications.filter(notif =>
       notif.userId === userId && !notif.read
     ).length;
   }

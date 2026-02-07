@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - JCDWS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="components.css">
+    <style>
+        body {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+
+        .profile-header {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-2xl);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--spacing-xl);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--color-primary), #0051a8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-4xl);
+            color: white;
+            margin: 0 auto var(--spacing-lg);
+            position: relative;
+        }
+
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            background-color: var(--color-primary);
+            border: 3px solid var(--color-bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .avatar-upload-btn:hover {
+            background-color: #0051a8;
+        }
+
+        .profile-section {
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .section-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .info-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-tertiary);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .info-value {
+            font-size: var(--font-size-base);
+            color: var(--color-text-primary);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .edit-mode .info-value {
+            display: none;
+        }
+
+        .edit-mode .form-control {
+            display: block;
+        }
+
+        .view-mode .form-control {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="navbar-brand">⚖️ JCDWS</a>
+            <button class="nav-toggle" onclick="toggleNav()">☰</button>
+            <ul class="navbar-nav">
+                <li><a href="#" onclick="goToDashboard()" class="navbar-link">Dashboard</a></li>
+                <li><a href="cases.html" class="navbar-link">Cases</a></li>
+                <li><a href="profile.html" class="navbar-link active">Profile</a></li>
+                <li><a href="settings.html" class="navbar-link">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span id="avatarInitials">JD</span>
+                <div class="avatar-upload-btn" onclick="document.getElementById('avatarInput').click()">
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;"
+                        onchange="handleAvatarUpload(event)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                        </path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </div>
+            </div>
+            <h1 id="profileName"
+                style="font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); margin-bottom: var(--spacing-xs);">
+            </h1>
+            <p id="profileRole"
+                style="color: var(--color-text-secondary); font-size: var(--font-size-lg); margin-bottom: var(--spacing-md);">
+            </p>
+            <span id="profileStatus" class="badge badge-success">Active</span>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="profile-section view-mode" id="personalInfoSection">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h2 class="section-title" style="margin: 0; padding: 0; border: none;">Personal Information</h2>
+                <button class="btn btn-outline" onclick="toggleEditMode('personalInfo')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Edit
+                </button>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value" id="displayName"></span>
+                    <input type="text" id="inputName" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" id="displayEmail"></span>
+                    <input type="email" id="inputEmail" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone</span>
+                    <span class="info-value" id="displayPhone"></span>
+                    <input type="tel" id="inputPhone" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Bar Council ID</span>
+                    <span class="info-value" id="displayBarId"></span>
+                    <input type="text" id="inputBarId" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Specialization</span>
+                    <span class="info-value" id="displaySpecialization"></span>
+                    <input type="text" id="inputSpecialization" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Experience</span>
+                    <span class="info-value" id="displayExperience"></span>
+                    <input type="text" id="inputExperience" class="form-control" placeholder="e.g., 10 years">
+                </div>
+            </div>
+            <div class="edit-mode"
+                style="display: none; margin-top: var(--spacing-lg); display: flex; gap: var(--spacing-sm);">
+                <button class="btn btn-primary" onclick="savePersonalInfo()">Save Changes</button>
+                <button class="btn btn-outline" onclick="cancelEdit('personalInfo')">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="profile-section view-mode" id="contactInfoSection">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h2 class="section-title" style="margin: 0; padding: 0; border: none;">Contact & Address</h2>
+                <button class="btn btn-outline" onclick="toggleEditMode('contactInfo')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Edit
+                </button>
+            </div>
+            <div class="info-grid">
+                <div class="info-item" style="grid-column: 1 / -1;">
+                    <span class="info-label">Office Address</span>
+                    <span class="info-value" id="displayAddress"></span>
+                    <textarea id="inputAddress" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">City</span>
+                    <span class="info-value" id="displayCity"></span>
+                    <input type="text" id="inputCity" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">State</span>
+                    <span class="info-value" id="displayState"></span>
+                    <input type="text" id="inputState" class="form-control">
+                </div>
+                <div class="info-item">
+                    <span class="info-label">PIN Code</span>
+                    <span class="info-value" id="displayPin"></span>
+                    <input type="text" id="inputPin" class="form-control">
+                </div>
+            </div>
+            <div class="edit-mode"
+                style="display: none; margin-top: var(--spacing-lg); display: flex; gap: var(--spacing-sm);">
+                <button class="btn btn-primary" onclick="saveContactInfo()">Save Changes</button>
+                <button class="btn btn-outline" onclick="cancelEdit('contactInfo')">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="profile-section">
+            <h2 class="section-title">Security</h2>
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                <button class="btn btn-outline" onclick="changePassword()" style="justify-content: space-between;">
+                    <span>Change Password</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+                <button class="btn btn-outline" onclick="enable2FA()" style="justify-content: space-between;">
+                    <span>Enable Two-Factor Authentication</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Account Statistics -->
+        <div class="profile-section">
+            <h2 class="section-title">Account Statistics</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Member Since</span>
+                    <span class="info-value" id="memberSince"></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total Cases</span>
+                    <span class="info-value" id="totalCases">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Active Cases</span>
+                    <span class="info-value" id="activeCases">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Documents Uploaded</span>
+                    <span class="info-value" id="documentsCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="mock-data.js"></script>
+    <script src="components.js"></script>
+    <script src="utils.js"></script>
+    <script src="rbac.js"></script>
+    <script src="accessibility.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        let profileData = {};
+
+        function initPage() {
+            initializeRBAC();
+            loadProfileData();
+            loadStatistics();
+        }
+
+        function loadProfileData() {
+            // Load from localStorage or use current user data
+            const savedProfile = localStorage.getItem(`profile_${currentUser.id}`);
+            profileData = savedProfile ? JSON.parse(savedProfile) : {
+                name: currentUser.name,
+                email: currentUser.email,
+                phone: '+91 98765 43210',
+                barId: 'BAR/2015/12345',
+                specialization: 'Civil Law, Property Law',
+                experience: '8 years',
+                address: '123 Law Chambers, Court Road',
+                city: 'Mumbai',
+                state: 'Maharashtra',
+                pin: '400001'
+            };
+
+            displayProfileData();
+        }
+
+        function displayProfileData() {
+            // Header
+            const initials = profileData.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            document.getElementById('avatarInitials').textContent = initials;
+            document.getElementById('profileName').textContent = profileData.name;
+            document.getElementById('profileRole').textContent = getRoleDisplayName(currentUser.role);
+
+            // Personal Info
+            document.getElementById('displayName').textContent = profileData.name;
+            document.getElementById('inputName').value = profileData.name;
+            document.getElementById('displayEmail').textContent = profileData.email;
+            document.getElementById('inputEmail').value = profileData.email;
+            document.getElementById('displayPhone').textContent = profileData.phone;
+            document.getElementById('inputPhone').value = profileData.phone;
+            document.getElementById('displayBarId').textContent = profileData.barId;
+            document.getElementById('inputBarId').value = profileData.barId;
+            document.getElementById('displaySpecialization').textContent = profileData.specialization;
+            document.getElementById('inputSpecialization').value = profileData.specialization;
+            document.getElementById('displayExperience').textContent = profileData.experience;
+            document.getElementById('inputExperience').value = profileData.experience;
+
+            // Contact Info
+            document.getElementById('displayAddress').textContent = profileData.address;
+            document.getElementById('inputAddress').value = profileData.address;
+            document.getElementById('displayCity').textContent = profileData.city;
+            document.getElementById('inputCity').value = profileData.city;
+            document.getElementById('displayState').textContent = profileData.state;
+            document.getElementById('inputState').value = profileData.state;
+            document.getElementById('displayPin').textContent = profileData.pin;
+            document.getElementById('inputPin').value = profileData.pin;
+
+            // Member since
+            document.getElementById('memberSince').textContent = formatDateIndian('2020-01-15');
+        }
+
+        function loadStatistics() {
+            const userCases = mockCases.filter(c => c.lawyerId === currentUser.id || c.clientId === currentUser.id);
+            const activeCases = userCases.filter(c => !['CLOSED', 'DISMISSED', 'REJECTED'].includes(c.status));
+            const userDocs = mockDocuments.filter(d => userCases.some(c => c.id === d.caseId));
+
+            document.getElementById('totalCases').textContent = userCases.length;
+            document.getElementById('activeCases').textContent = activeCases.length;
+            document.getElementById('documentsCount').textContent = userDocs.length;
+        }
+
+        function toggleEditMode(section) {
+            const sectionEl = document.getElementById(`${section}Section`);
+            sectionEl.classList.remove('view-mode');
+            sectionEl.classList.add('edit-mode');
+            sectionEl.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'flex');
+        }
+
+        function cancelEdit(section) {
+            const sectionEl = document.getElementById(`${section}Section`);
+            sectionEl.classList.remove('edit-mode');
+            sectionEl.classList.add('view-mode');
+            sectionEl.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+            displayProfileData();
+        }
+
+        function savePersonalInfo() {
+            profileData.name = document.getElementById('inputName').value;
+            profileData.email = document.getElementById('inputEmail').value;
+            profileData.phone = document.getElementById('inputPhone').value;
+            profileData.barId = document.getElementById('inputBarId').value;
+            profileData.specialization = document.getElementById('inputSpecialization').value;
+            profileData.experience = document.getElementById('inputExperience').value;
+
+            localStorage.setItem(`profile_${currentUser.id}`, JSON.stringify(profileData));
+            displayProfileData();
+            cancelEdit('personalInfo');
+            showToast('Personal information updated successfully', 'success');
+        }
+
+        function saveContactInfo() {
+            profileData.address = document.getElementById('inputAddress').value;
+            profileData.city = document.getElementById('inputCity').value;
+            profileData.state = document.getElementById('inputState').value;
+            profileData.pin = document.getElementById('inputPin').value;
+
+            localStorage.setItem(`profile_${currentUser.id}`, JSON.stringify(profileData));
+            displayProfileData();
+            cancelEdit('contactInfo');
+            showToast('Contact information updated successfully', 'success');
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('Image size should be less than 2MB', 'error');
+                    return;
+                }
+                showToast('Avatar uploaded successfully', 'success');
+            }
+        }
+
+        function changePassword() {
+            showToast('Change password feature coming soon', 'info');
+        }
+
+        function enable2FA() {
+            showToast('Two-factor authentication feature coming soon', 'info');
+        }
+
+        function goToDashboard() {
+            const dashboards = {
+                'JUDGE': 'dashboard-admin.html',
+                'LAWYER': 'dashboard-lawyer.html',
+                'COURT_STAFF': 'dashboard-admin.html',
+                'ADMIN': 'dashboard-admin.html',
+                'CITIZEN': 'dashboard-client.html'
+            };
+            window.location.href = dashboards[currentUser.role] || 'dashboard-lawyer.html';
+        }
+
+        function toggleNav() {
+            document.querySelector('.navbar-nav').classList.toggle('active');
+        }
+
+        initPage();
+    </script>
+</body>
+
+</html>
